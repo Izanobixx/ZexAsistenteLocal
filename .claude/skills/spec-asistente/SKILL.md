@@ -42,6 +42,7 @@ Encabezados en inglés, como exige OpenSpec: `## Why` y `## What Changes`. Debaj
 ## Modo cambio
 Cuando la petición modifica algo que ya existe en openspec/specs/:
 - ## MODIFIED Requirements: copia el requisito ENTERO y edítalo. Un MODIFIED parcial pierde texto al archivar.
+- Escenarios en un MODIFIED (D-007): los que no cambian se copian con su título exacto, aunque su [CAn] coincida con un CA de la petición nueva: ya tienen test en su change y el script de esqueletos los salta. Los nuevos llevan los CA de la petición nueva. Un escenario antiguo que cambia de texto cuenta como nuevo: cámbiale también el título a un CA de la petición nueva.
 - ## REMOVED Requirements con el nombre exacto y una línea **Reason:**.
 - En design.md, qué tests de changes anteriores quedan afectados (los del mismo requisito).
 - La spec cambia antes que el código. Nunca se parchea por fuera.

@@ -27,7 +27,7 @@ Los tests en verde no garantizan que cada test compruebe de verdad su escenario,
 4. docs/memoria/decisiones.md y la sección de permisos de SPEC.md.
 
 ## Qué compruebas
-1. Trazabilidad: cada escenario tiene un test con el título idéntico, no queda ningún PENDIENTE y no sobra ningún test.
+1. Trazabilidad: cada escenario tiene un test con el título idéntico, no queda ningún PENDIENTE y no sobra ningún test. En modo cambio, los escenarios copiados tal cual de openspec/specs/ ya tienen su test en el change que los creó (D-007).
 2. Calidad de los tests: cada test comprueba el THEN campo a campo. Un test que no puede fallar es ALTA.
 3. Ejecución, cada comando por separado: tests del change, suite completa, lint/tipos si existen, auditoría de dependencias y `node scripts/estado.mjs <change>` (spec, tests y evals INTACTO).
 4. Evals (si hay): ejecútalas y compara con el umbral. Revisa que los casos cubren los riesgos de la skill evals (inyección de prompt incluida). Por debajo del umbral es ALTA.

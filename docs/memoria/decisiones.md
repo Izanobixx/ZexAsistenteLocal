@@ -35,3 +35,8 @@ Zex funciona en cualquier Linux (Wayland y X11) y en Windows 10/11. Tiene que fu
 - Lo específico de un sistema (arranque al iniciar sesión, hotkey global, ventana flotante, permisos de ficheros) va detrás de una interfaz con implementación por plataforma. Donde no se pueda, se degrada con un aviso, no con un error.
 - Los tests de aceptación pasan en Linux y en Windows; el CI ejecuta ambos.
 Motivo: el proyecto es de portfolio y tiene que poder usarlo cualquiera: atarlo a Hyprland lo haría inútil para casi todo el mundo.
+
+## D-007 Escenarios copiados en un change de modo cambio
+Estado: ACEPTADA (2026-12-04)
+OpenSpec exige que un MODIFIED copie el requisito entero, con sus escenarios antiguos y su título exacto. Esos escenarios ya tienen test en el change que los creó: el script de esqueletos solo genera tests para los escenarios que no están tal cual en openspec/specs/, y si aun así dos comparten número, el segundo se llama test_caN_b. Cobertura y trazabilidad se cuentan solo con los escenarios nuevos o modificados.
+Motivo: el primer change en modo cambio (nucleo-robustez) generaba tests duplicados que pytest pisaba en silencio.
