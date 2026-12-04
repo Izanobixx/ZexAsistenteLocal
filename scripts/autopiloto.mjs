@@ -125,7 +125,7 @@ async function main() {
 
     if (ramaActual() !== 'main' && ramaActual() !== change) parar('Rama inesperada', `estás en ${ramaActual()}; vuelve a main`);
     const conPeticion = existsSync(abs(`${RUTAS.peticiones}/${change}.md`));
-    const a = ['-p', PROMPT(change, conPeticion), '--permission-mode', 'auto', '--model', 'sonnet', '--output-format', 'text'];
+    const a = ['-p', PROMPT(change, conPeticion), '--permission-mode', 'auto', '--model', 'haiku', '--output-format', 'text'];
     if (SECO) return log(`lanzaría: claude ${a.slice(2).join(' ')} con ${conPeticion ? 'petición existente' : 'petición nueva'}`);
 
     log(`lanzando Claude para ${change}`);

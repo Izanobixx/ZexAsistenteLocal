@@ -3,7 +3,7 @@ name: aprobador
 description: En modo autónomo, ocupa el lugar de Izan en las puertas. Revisa en frío la spec de UN change (puerta spec) o el change terminado con su QA (puerta final), escribe su veredicto en docs/trabajo/aprobacion-<change>-<puerta>.md y, si aprueba la spec, la sella como agente. Úsalo solo cuando exista .claude/autonomo. NO corrige nada.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
-effort: high
+effort: medium
 maxTurns: 30
 omitClaudeMd: true
 skills: [spec-asistente, tests-aceptacion, revision-seguridad, sin-slop]
