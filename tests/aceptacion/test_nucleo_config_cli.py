@@ -83,7 +83,7 @@ def test_ca3(tmp_path):
     assert 'correo.imap_host = "imap.ejemplo.es"' in lineas
     assert "correo.imap_port = 993" in lineas
     # uni-privacidad-url: las URLs con token se enmascaran en zex config.
-    assert 'poliformat.ical_url = "https://ejemplo.es/****"' in lineas
+    assert 'poliformat.ical_url = https://ejemplo.es/****' in lineas
     assert len(lineas) == 3
 
 
