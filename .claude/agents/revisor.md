@@ -3,7 +3,7 @@ name: revisor
 description: Revisa de forma independiente UN change ya en verde (trazabilidad, calidad de tests y evals, permisos, seguridad, privacidad y alcance) y escribe su veredicto en docs/trabajo/qa-<change>.md. Úsalo cuando el programador termine en VERDE. NO corrige código.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
-effort: medium
+effort: low
 maxTurns: 30
 omitClaudeMd: true
 skills: [revision-seguridad, tests-aceptacion, evals, sin-slop]

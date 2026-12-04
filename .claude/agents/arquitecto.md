@@ -3,7 +3,7 @@ name: arquitecto
 description: Escribe el change de OpenSpec (proposal, specs, design y tasks) de UN change a partir de su petición en docs/peticiones/. Úsalo cuando /spec o /construir empiecen un change sin spec, o cuando la spec salga ROTO. NO escribe código, tests ni evals, y no toca openspec/specs/ directamente.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
-effort: high
+effort: medium
 maxTurns: 25
 omitClaudeMd: true
 skills: [spec-asistente, sin-slop]

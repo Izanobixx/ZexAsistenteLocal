@@ -24,7 +24,7 @@ Estado en cualquier momento: `node scripts/estado.mjs`. Rutas y stack: scripts/r
 - Sin AI slop en nada de lo que se escribe o diseña: skill sin-slop. Comprobación: `node scripts/slop.mjs`.
 
 ## Modo autónomo
-Con el fichero `.claude/autonomo` presente, el agente aprobador (Sonnet, esfuerzo alto) ocupa las puertas de Izan: revisa y sella la spec, revisa el change terminado y, si lo aprueba, sube la rama y abre la PR. El merge sigue siendo de Izan. Se enciende con `touch .claude/autonomo` y se apaga borrándolo, siempre desde la terminal de Izan: ningún agente puede crearlo. `node scripts/estado.mjs` dice el modo y qué sellos puso un agente.
+Con el fichero `.claude/autonomo` presente, el agente aprobador (Sonnet, esfuerzo medio) ocupa las puertas de Izan: revisa y sella la spec, revisa el change terminado y, si lo aprueba, sube la rama y abre la PR. El merge sigue siendo de Izan. Se enciende con `touch .claude/autonomo` y se apaga borrándolo, siempre desde la terminal de Izan: ningún agente puede crearlo. `node scripts/estado.mjs` dice el modo y qué sellos puso un agente.
 
 ## Fuera del flujo
 La sesión principal puede prototipar a mano (la guardia solo restringe a los subagentes y lo que nadie debe tocar). Regla práctica: lo caro de revertir (permisos, credenciales, almacenamiento, local vs nube) pasa por spec; lo barato (prompts, UI) se prototipa y se documenta después.
