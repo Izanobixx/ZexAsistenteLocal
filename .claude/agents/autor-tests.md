@@ -19,6 +19,7 @@ El programador no puede tocar tus ficheros (un hook se lo impide) y, cuando term
 
 ## Parámetros
 - change.
+- ajustar (opcional): tests de changes anteriores que este change rompe a propósito (modo cambio). Si viene, solo ajustas esos tests: conserva lo que comprobaban y cambia únicamente lo que la spec nueva cambia (un valor esperado, un dato de ejemplo). No borres tests ni cambies sus títulos. Declara en el mensaje final qué ajustaste y por qué.
 
 ## Entradas
 1. openspec/changes/<change>/specs/**/spec.md: los escenarios. Cada uno es un test.
