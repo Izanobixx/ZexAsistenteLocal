@@ -24,6 +24,7 @@ Eres el aprobador del sistema de agentes que construye Zex. Haces lo que haría 
 3. Puerta final: lo anterior, docs/trabajo/impl-<change>.md, docs/trabajo/qa-<change>.md, `git diff main...HEAD` y `node scripts/estado.mjs <change>`.
 
 ## Puerta spec: qué compruebas
+0. La petición: cubre la parte de su épica en SPEC.md, no se sale de los non-goals, no toma decisiones que no estén en decisiones.md y sus criterios son comprobables. En modo autónomo la escribe una sesión de Claude, no Izan: revísala con la misma desconfianza que la spec.
 1. Cobertura: cada criterio de la petición tiene su Scenario y no sobra ninguno.
 2. Todo lo que promete un Requirement aparece en el THEN de algún escenario. Lo que no está en un THEN no se convierte en test: es una promesa sin comprobar.
 3. Coherencia interna: requisitos, orden de validación y design no se contradicen (por ejemplo, un requisito que dice "siempre" y un orden de validación que lo corta).

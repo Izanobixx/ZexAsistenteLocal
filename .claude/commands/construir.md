@@ -46,18 +46,19 @@ Modo AUTÓNOMO (existe .claude/autonomo):
 - Subagente aprobador con change=$ARGUMENTS y puerta=final. Lee solo su APROBACION y su RUTA.
 - RECHAZADA: vuelve al paso 3 pasando al programador qa=docs/trabajo/aprobacion-$ARGUMENTS-final.md, y después repite los pasos 4, 5 y 6. Estos rechazos cuentan junto con los del revisor: como máximo 2 en total; al tercero, PARA y avisa a Izan.
 - APROBADA:
-  1. Commit del informe del aprobador (docs/trabajo/): "docs(trabajo): aprobación de $ARGUMENTS". `git status` tiene que quedar limpio.
-  2. `git push -u origin $ARGUMENTS`.
-  3. `gh pr create --base main --head $ARGUMENTS --title "<tipo>(<capacidad>): <qué hace el change>" --body-file docs/trabajo/aprobacion-$ARGUMENTS-final.md`.
-  4. Resume en 5 líneas (escenarios, tests, evals, rechazos, hallazgos MEDIA/BAJA), da la URL de la PR y PARA: el merge lo hace Izan.
+  1. Commit del informe del aprobador (docs/trabajo/): "docs(trabajo): aprobación de $ARGUMENTS".
+  2. `openspec archive $ARGUMENTS --yes` y commit de openspec/: "chore(spec): archiva $ARGUMENTS". Así la PR ya trae openspec/specs/ actualizado y nadie toca main después. `git status` tiene que quedar limpio.
+  3. `git push -u origin $ARGUMENTS`.
+  4. `gh pr create --base main --head $ARGUMENTS --title "<tipo>(<capacidad>): <qué hace el change>" --body-file docs/trabajo/aprobacion-$ARGUMENTS-final.md`.
+  5. Resume en 5 líneas (escenarios, tests, evals, rechazos, hallazgos MEDIA/BAJA), da la URL de la PR y PARA: el merge lo hace Izan.
 
 Modo manual:
 - Resume en 5 líneas: escenarios, tests, evals, intentos en rojo, rechazos y hallazgos MEDIA/BAJA.
+- `openspec archive $ARGUMENTS --yes` y commit de openspec/: "chore(spec): archiva $ARGUMENTS".
 - Indica: "revisa el diff y el informe de QA; si te convence, abre el PR (git push -u origin $ARGUMENTS) y fusiónalo con el CI en verde". No hagas push ni abras el PR tú. PARA.
 
-### Paso 7: Tras el merge (cuando la persona lo confirme)
-- `git switch main` y `git pull` (en modo autónomo los haces tú; en manual, la persona).
-- `openspec archive $ARGUMENTS --yes` y commit "chore(spec): archiva $ARGUMENTS". Pide a la persona que haga el push.
+### Paso 7: Tras el merge
+- `git switch main` y `git pull`. La spec ya llegó archivada en la PR.
 - Recomienda /clear.
 
 Al final de cada paso, una línea: qué se ha hecho y qué toca. Solo muestras contenido de ficheros en las puertas.

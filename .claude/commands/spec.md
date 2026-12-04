@@ -8,7 +8,7 @@ allowed-tools: Bash(node scripts/estado.mjs:*), Bash(git switch:*), Bash(git bra
 ## Estado (generado; no explores)
 !`node scripts/estado.mjs`
 
-Argumentos: $ARGUMENTS. El primero es el change (kebab-case). Si aparece la palabra "cambio", modo=cambio; si no, modo=normal.
+Argumentos: $ARGUMENTS. El primero es el change (kebab-case). modo=cambio si aparece la palabra "cambio" o si la sección "Modifica" de la petición tiene contenido (requisitos de openspec/specs/ que cambian); si no, modo=normal.
 Eres el orquestador: delegas y pasas RUTAS, nunca contenido de ficheros.
 
 ### Paso 0: Petición y rama
