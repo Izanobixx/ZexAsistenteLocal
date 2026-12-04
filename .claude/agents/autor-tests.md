@@ -3,7 +3,7 @@ name: autor-tests
 description: Escribe los tests de aceptación de UN change antes de que exista el código y, si el change usa un LLM, sus evals. Comprueba que los tests fallan por la razón correcta. Úsalo cuando /construir haya generado los esqueletos tras sellar la spec. NO escribe código de la aplicación ni cambia títulos de test.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
-effort: medium
+effort: low
 maxTurns: 30
 omitClaudeMd: true
 skills: [tests-aceptacion, evals, sin-slop]
