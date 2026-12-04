@@ -37,7 +37,7 @@ description: Cómo escribir un change de OpenSpec en este proyecto (delta de spe
 - Si el change es el primero con LLM, incluye una task para el runner de evals (skill evals).
 
 ## proposal.md
-Encabezados en inglés, como exige OpenSpec: `
+Encabezados en inglés, como exige OpenSpec: `## Why` y `## What Changes`. Debajo, en español: por qué, qué cambia, criterios que cubre e impacto en otras capacidades. Media página como máximo.
 
 ## Modo cambio
 Cuando la petición modifica algo que ya existe en openspec/specs/:
