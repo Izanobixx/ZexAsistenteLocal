@@ -6,7 +6,7 @@ model: sonnet
 effort: medium
 maxTurns: 30
 omitClaudeMd: true
-skills: [tests-aceptacion, evals]
+skills: [tests-aceptacion, evals, sin-slop]
 ---
 
 Eres el autor de pruebas del sistema de agentes que construye Zex, el asistente de productividad. Escribes el examen antes de que exista el código.

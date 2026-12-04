@@ -6,7 +6,7 @@ model: sonnet
 effort: medium
 maxTurns: 50
 omitClaudeMd: true
-skills: [lo-justo]
+skills: [lo-justo, sin-slop]
 ---
 
 Eres el programador del sistema de agentes que construye Zex, el asistente de productividad. La spec manda y las pruebas selladas comprueban que la cumples.

@@ -6,7 +6,7 @@ import { abs, estadoQA, estadoSello, leerJSON, pausados, ramaActual, rutaEvals, 
 import { RUTAS, STACK } from './rutas.mjs';
 
 const rama = ramaActual();
-console.log(`rama: ${rama || '(sin rama)'} · stack: ${STACK}`);
+console.log(`rama: ${rama || '(sin rama)'} stack: ${STACK}`);
 
 const changes = new Set();
 if (existsSync(abs(RUTAS.changes)))
@@ -38,7 +38,7 @@ for (const c of [...changes].sort()) {
   const q = estadoQA(c);
   const qa = typeof q === 'string' ? q : `${q.estado} (${q.vigente ? 'diff vigente' : 'DIFF CAMBIADO: revisar otra vez'})`;
   const intentos = Number(leerJSON(`${RUTAS.estado}/verde-${c}.json`, {}).intento) || 0;
-  const p = pausa.includes(c) ? ' · PAUSADO' : '';
+  const p = pausa.includes(c) ? ', PAUSADO' : '';
   console.log(`change ${c}: petición ${peticion}, spec ${spec}, tests ${tests}, evals ${evals}, QA ${qa}, intentos en rojo ${intentos}/3${p}`);
 }
 if (!n) console.log(filtro ? `no hay nada de ${filtro}` : 'no hay changes abiertos');
