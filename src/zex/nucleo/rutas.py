@@ -7,8 +7,17 @@ class Directorios(NamedTuple):
     datos: PurePath
 
 
+class EntornoIncompleto(Exception):
+    def __init__(self, variables):
+        super().__init__(", ".join(variables))
+        self.variables = variables
+
+
 def directorios(plataforma: str, entorno: dict, home) -> Directorios:
     if plataforma == "win32":
+        faltan = [v for v in ("APPDATA", "LOCALAPPDATA") if not entorno.get(v)]
+        if faltan:
+            raise EntornoIncompleto(faltan)
         return Directorios(
             PureWindowsPath(entorno["APPDATA"]) / "zex",
             PureWindowsPath(entorno["LOCALAPPDATA"]) / "zex",

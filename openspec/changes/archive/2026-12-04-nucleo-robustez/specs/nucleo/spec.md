@@ -1,0 +1,58 @@
+## MODIFIED Requirements
+
+### Requirement: Enmascarar secretos literales
+El sistema MUST mostrar como `****` el valor de toda clave no terminada en `_env` cuyo nombre contenga `password`, `token`, `secret` o `api_key`, sea del tipo que sea, con un `AVISO` por clave que remite a `<nombre>_env`; el valor `""` sale tal cual y sin aviso. Una lista con una clave de secreto a cualquier profundidad, sea cual sea su valor, MUST salir como `****`, con un `AVISO` por clave interna. Ningún valor de secreto sale por stdout ni stderr.
+
+#### Scenario: [CA5] Un secreto literal sale enmascarado y se avisa
+- **WHEN** `config.toml` tiene `correo.imap_password = "hunter2"` y se ejecuta `zex config`
+- **THEN** stdout contiene `correo.imap_password = ****`, ni stdout ni stderr contienen `hunter2`, stderr empieza por `AVISO` y menciona `variables de entorno` y `imap_password_env`, y el código de salida es 0
+
+#### Scenario: [CA1] Un secreto que no es una cadena sale enmascarado y se avisa igual
+- **WHEN** `config.toml` tiene `correo.imap_password = "hunter2"`, `correo.smtp_password = 2718.2818`, `correo.smtp_token = ""`, `llm.api_key = 7319024`, `llm.token = ["t0k3n-a", "t0k3n-b"]`, `llm.lotes = [[{ api_key = "k3y-lote" }]]`, `llm.vacios = [{ secret = "" }]`, `[llm.secret]` con `valor = "s3cr3t0"`, `[[llm.cuentas]]` con `usuario = "ana"` y `password = 55443322`, y la subtabla `[llm.cuentas.auth]` de ese elemento con `token = "t0k3n-auth"`, y se ejecuta `zex config`
+- **THEN** stdout contiene las líneas `correo.imap_password = ****`, `correo.smtp_password = ****`, `correo.smtp_token = ""`, `llm.api_key = ****`, `llm.token = ****`, `llm.lotes = ****`, `llm.vacios = ****`, `llm.secret = ****` y `llm.cuentas = ****`, no contiene ninguna línea que empiece por `llm.secret.` ni por `llm.cuentas.`, ni stdout ni stderr contienen `hunter2`, `2718.2818`, `7319024`, `t0k3n-a`, `t0k3n-b`, `k3y-lote`, `s3cr3t0`, `55443322` ni `t0k3n-auth`, stderr tiene exactamente nueve líneas que empiezan por `AVISO`, todas con `variables de entorno`: cinco, una por secreto directo no vacío, que mencionan su clave completa y su `<corta>_env` (`correo.imap_password` con `imap_password_env`, `correo.smtp_password` con `smtp_password_env`, `llm.api_key` con `api_key_env`, `llm.token` con `token_env` y `llm.secret` con `secret_env`), una que menciona `llm.lotes` y `api_key_env`, una que menciona `llm.vacios` y `secret_env`, y dos que mencionan `llm.cuentas`, una con `password_env` y otra con `token_env`; ninguna línea de stderr menciona `smtp_token_env`, y el código de salida es 0
+
+### Requirement: Estado de las variables de entorno de secretos
+El sistema MUST mostrar, para cada clave `_env` con valor cadena que no está dentro de una lista, el nombre de la variable y si está `definida` (presente y no vacía en el entorno) o `no definida`, sin su valor. Con otro tipo MUST mostrar `seccion.clave = (valor no válido: debe ser el nombre de una variable)`. Una lista con una `_env` no cadena a cualquier profundidad MUST salir como `****`, con un `AVISO` por clave interna.
+
+#### Scenario: [CA6] Se indica si la variable de entorno está definida sin mostrar su valor
+- **WHEN** `config.toml` tiene `correo.imap_password_env = "ZEX_IMAP_PASSWORD"` y se ejecuta `zex config` primero con `ZEX_IMAP_PASSWORD=s3creto` en el entorno y luego sin ella
+- **THEN** la primera salida contiene `correo.imap_password_env = "ZEX_IMAP_PASSWORD" (definida)` y la segunda `(no definida)`, y `s3creto` no aparece en ninguna salida
+
+#### Scenario: [CA4] Una clave _env que no es una cadena se marca como no válida
+- **WHEN** `config.toml` tiene `correo.imap_password_env = 987654`, `correo.token_env = true`, `llm.secret_env = 1979-05-27`, `llm.token_env = ["ZEX_A"]`, `[llm.api_key_env]` con `nombre = "ZEX_B"` y `[[correo.cuentas]]` con `usuario = "ana"` y `password_env = 4455667788` y la subtabla `[correo.cuentas.auth]` de ese elemento con `token_env = 31415926`, el entorno tiene `ZEX_A=zex-a-valor` y `ZEX_B=zex-b-valor`, y se ejecuta `zex config`
+- **THEN** stdout contiene, como líneas completas, `correo.imap_password_env = (valor no válido: debe ser el nombre de una variable)`, lo mismo para `correo.token_env`, `llm.secret_env`, `llm.token_env` y `llm.api_key_env`, y `correo.cuentas = ****`, no contiene ninguna línea que empiece por `llm.api_key_env.` ni por `correo.cuentas.`, stderr tiene dos líneas que empiezan por `AVISO` y mencionan `correo.cuentas` y `debe ser el nombre de una variable`, una con `password_env` y otra con `token_env`, ni stdout ni stderr contienen `987654`, `1979-05-27`, `ZEX_A`, `ZEX_B`, `zex-a-valor`, `zex-b-valor`, `4455667788` ni `31415926`, y el código de salida es 0
+
+### Requirement: Error ante TOML mal formado
+El sistema MUST, cuando `config.toml` existe pero no se puede leer o no es TOML válido, escribir por stderr la ruta del fichero y el motivo, terminar con código 2 sin traceback, no crear el almacén y no modificar el fichero. Motivos: `no está en UTF-8` si los bytes no son UTF-8 válido; `sin permiso de lectura` si el sistema deniega la lectura; el texto del error del sistema para cualquier otro error de lectura; y, para TOML mal formado, el texto `línea N` con la línea del error.
+
+#### Scenario: [CA4] TOML mal formado da error con fichero y línea
+- **WHEN** `config.toml` tiene un TOML mal formado en la línea 3 y se ejecuta `zex config`
+- **THEN** stderr contiene la ruta de `config.toml` y el número de línea 3, el código de salida es 2 y el contenido del fichero es byte a byte el original
+
+#### Scenario: [CA3] Un config.toml ilegible da error con la ruta y el motivo
+- **WHEN** se ejecuta `zex config` tres veces: con un `config.toml` que contiene los bytes `0xFF 0xFE` (no UTF-8), con un `config.toml` válido cuya lectura se deniega por permisos, y con un `config.toml` válido cuya lectura falla con un error del sistema que no es de permisos y cuyo texto es `fallo de E/S simulado`
+- **THEN** stderr contiene la ruta de `config.toml` y, respectivamente, `no está en UTF-8`, `sin permiso de lectura` y `fallo de E/S simulado`; en las tres stderr no contiene `Traceback`, el código de salida es 2, el contenido del fichero es byte a byte el original y no existe `zex.db`
+
+#### Scenario: [CA6] TOML mal formado da error con la ruta y el texto línea 3
+- **WHEN** `config.toml` está en UTF-8 y tiene un TOML mal formado en la línea 3 (las líneas 1 y 2 son válidas) y se ejecuta `zex config`
+- **THEN** stderr contiene la ruta de `config.toml` y el texto exacto `línea 3`, stderr no contiene `Traceback`, el código de salida es 2, el contenido del fichero es byte a byte el original y no existe `zex.db`
+
+### Requirement: Directorios según la plataforma
+El sistema MUST resolver los directorios según la plataforma recibida: en Linux `$XDG_CONFIG_HOME/zex` y `$XDG_DATA_HOME/zex`, o `~/.config/zex` y `~/.local/share/zex` si no están definidas; en Windows `%APPDATA%\zex` y `%LOCALAPPDATA%\zex`. Si en Windows falta o está vacía alguna, MUST salir con código 3, sin traceback ni crear nada, con `ERROR: falta la variable de entorno <NOMBRE>` por variable. `zex --version` (0) y el uso incorrecto de la CLI (2) no las consultan.
+
+#### Scenario: [CA8] Los directorios salen según la plataforma
+- **WHEN** se resuelven los directorios para Linux con `XDG_CONFIG_HOME` y `XDG_DATA_HOME` definidas, para Linux sin ellas y con home `/home/ana`, y para Windows con `APPDATA=C:\Users\Ana\AppData\Roaming` y `LOCALAPPDATA=C:\Users\Ana\AppData\Local`
+- **THEN** el resultado es `$XDG_CONFIG_HOME/zex` y `$XDG_DATA_HOME/zex`, `/home/ana/.config/zex` y `/home/ana/.local/share/zex`, y `C:\Users\Ana\AppData\Roaming\zex` y `C:\Users\Ana\AppData\Local\zex`, respectivamente
+
+#### Scenario: [CA2] En Windows sin APPDATA o LOCALAPPDATA se indica la variable y se sale con 3
+- **WHEN** la plataforma inyectada es `win32`, el home y la variable presente apuntan a rutas que no existen dentro del directorio temporal del test, y se ejecuta `zex config` tres veces: sin `APPDATA` (con `LOCALAPPDATA` definida), con `LOCALAPPDATA` vacía (con `APPDATA` definida), y sin ninguna de las dos; después se ejecutan, sin ninguna de las dos, `zex --version` y `zex` sin subcomando
+- **THEN** stderr contiene, como línea completa, `ERROR: falta la variable de entorno APPDATA` en la primera ejecución, `ERROR: falta la variable de entorno LOCALAPPDATA` en la segunda y ambas en la tercera, sin línea para la variable presente, stderr no contiene `Traceback`, `main` devuelve 3 sin lanzar excepción en las tres, `zex --version` imprime `zex ` seguido de la versión del paquete y devuelve 0, `zex` sin subcomando devuelve 2 y su stderr no contiene `falta la variable de entorno`, y el directorio temporal del test sigue vacío
+
+## ADDED Requirements
+
+### Requirement: Permisos según la plataforma recibida
+El sistema MUST aplicar los permisos de ficheros según la plataforma que reciben las funciones del núcleo, nunca según la máquina en la que se ejecuta: con una plataforma distinta de Windows, modo 700 a los directorios de configuración y datos y 600 a `config.toml` y `zex.db`; con Windows (`win32`), ningún cambio de modo (D-006).
+
+#### Scenario: [CA5] Los permisos siguen a la plataforma inyectada
+- **WHEN** en la misma máquina se crean `config.toml` con `crear_config_defecto` y `zex.db` con `abrir_almacen` en directorios temporales nuevos, una vez con plataforma inyectada `linux` y otra con `win32`, registrando cada cambio de modo que se aplica
+- **THEN** con `linux` se registran modo 700 para el directorio de configuración y el de datos y modo 600 para `config.toml` y `zex.db`, con `win32` no se registra ningún cambio de modo, y el resultado es el mismo se ejecute el test en Linux o en Windows

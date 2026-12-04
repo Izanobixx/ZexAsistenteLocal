@@ -1,9 +1,9 @@
 import json
-import os
 import re
-import sys
 import tomllib
 from pathlib import Path
+
+from zex.nucleo.permisos import aplicar_permisos
 
 DEFECTO = """[poliformat]
 ical_url = ""
@@ -26,18 +26,34 @@ class ConfigInvalida(Exception):
         self.mensaje = mensaje
 
 
-def crear_config_defecto(ruta) -> None:
+class ConfigIlegible(Exception):
+    def __init__(self, ruta, motivo):
+        super().__init__(f"{ruta}: no se puede leer: {motivo}")
+        self.ruta = ruta
+        self.motivo = motivo
+
+
+def crear_config_defecto(ruta, plataforma: str) -> None:
     ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(DEFECTO, encoding="utf-8")
-    if sys.platform != "win32":
-        os.chmod(ruta.parent, 0o700)
-        os.chmod(ruta, 0o600)
+    aplicar_permisos(ruta.parent, 0o700, plataforma)
+    aplicar_permisos(ruta, 0o600, plataforma)
 
 
 def cargar_config(ruta) -> dict:
     try:
-        return tomllib.loads(Path(ruta).read_text(encoding="utf-8"))
+        datos = Path(ruta).read_bytes()
+    except PermissionError as e:
+        raise ConfigIlegible(ruta, "sin permiso de lectura") from e
+    except OSError as e:
+        raise ConfigIlegible(ruta, e.strerror or str(e)) from e
+    try:
+        texto = datos.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise ConfigIlegible(ruta, "no está en UTF-8") from e
+    try:
+        return tomllib.loads(texto)
     except tomllib.TOMLDecodeError as e:
         m = re.search(r"line (\d+)", str(e))
         raise ConfigInvalida(ruta, int(m.group(1)) if m else 0, str(e)) from e
@@ -51,33 +67,67 @@ def _literal(valor) -> str:
     return str(valor)
 
 
-def _aplanar(datos: dict, prefijo=""):
+NO_VALIDO = "(valor no válido: debe ser el nombre de una variable)"
+USA_ENV = "Los secretos van en variables de entorno: usa {0}_env con el nombre de la variable."
+
+
+def _es_secreto(clave: str) -> bool:
+    return any(p in clave.lower() for p in PALABRAS_SECRETO)
+
+
+def _problemas(valor):
+    """Claves internas de una lista que impiden mostrarla: secretos y _env no cadena."""
+    if isinstance(valor, list):
+        for elemento in valor:
+            yield from _problemas(elemento)
+    elif isinstance(valor, dict):
+        for clave, interno in valor.items():
+            if clave.endswith("_env"):
+                if not isinstance(interno, str):
+                    yield clave, False
+            elif _es_secreto(clave):
+                yield clave, True
+            else:
+                yield from _problemas(interno)
+
+
+def _recorrer(datos: dict, prefijo: str, entorno: dict, lineas: list, avisos: list) -> None:
     for clave, valor in datos.items():
         nombre = f"{prefijo}{clave}"
-        if isinstance(valor, dict):
-            yield from _aplanar(valor, nombre + ".")
+        if clave.endswith("_env"):
+            if isinstance(valor, str):
+                estado = "definida" if entorno.get(valor) else "no definida"
+                texto = f"{_literal(valor)} ({estado})"
+            else:
+                texto = NO_VALIDO
+        elif _es_secreto(clave):
+            if valor == "":
+                texto = _literal(valor)
+            else:
+                texto = "****"
+                avisos.append(f"AVISO: {nombre} es un secreto literal. {USA_ENV.format(clave)}")
+        elif isinstance(valor, dict):
+            _recorrer(valor, nombre + ".", entorno, lineas, avisos)
+            continue
+        elif isinstance(valor, list) and (problemas := list(_problemas(valor))):
+            texto = "****"
+            for corta, secreto in problemas:
+                if secreto:
+                    avisos.append(
+                        f"AVISO: {nombre} contiene el secreto literal {corta}. "
+                        + USA_ENV.format(corta)
+                    )
+                else:
+                    avisos.append(
+                        f"AVISO: {nombre} contiene {corta} con un valor no válido: "
+                        "debe ser el nombre de una variable."
+                    )
         else:
-            yield nombre, valor
+            texto = _literal(valor)
+        lineas.append(f"{nombre} = {texto}")
 
 
 def formatear_config(config: dict, entorno: dict) -> tuple[list[str], list[str]]:
     lineas, avisos = [], []
-    for nombre, valor in _aplanar(config):
-        corta = nombre.rsplit(".", 1)[-1]
-        if corta.endswith("_env"):
-            estado = "definida" if entorno.get(valor) else "no definida"
-            texto = f"{_literal(valor)} ({estado})"
-        elif (
-            isinstance(valor, str)
-            and valor
-            and any(p in corta.lower() for p in PALABRAS_SECRETO)
-        ):
-            texto = "****"
-            avisos.append(
-                f"AVISO: {nombre} es un secreto literal. Los secretos van en "
-                f"variables de entorno: usa {corta}_env con el nombre de la variable."
-            )
-        else:
-            texto = _literal(valor)
-        lineas.append(f"{nombre} = {texto}")
+    _recorrer(config, "", entorno, lineas, avisos)
     return lineas, avisos
