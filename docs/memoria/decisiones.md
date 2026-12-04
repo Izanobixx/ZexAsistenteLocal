@@ -54,6 +54,7 @@ La implementación "nube" de la interfaz de LLM (D-003) llama a Claude Code en m
 - Consume del mismo límite del plan que el desarrollo: las llamadas a la nube son pocas y cortas (planificar y redactar a partir de datos ya resumidos en local).
 - Uso personal: si Zex tiene algún día más usuarios, cada uno usa su propia cuenta o se pasa a la API.
 - Los tests nunca llaman a `claude`: usan un doble. Solo las evals llaman a los modelos reales.
+- La llamada va aislada: `--tools ""`, `--strict-mcp-config`, `--disable-slash-commands`, `--setting-sources ""`, `--no-session-persistence`, un `--system-prompt` propio y una carpeta de trabajo vacía. Sin eso, Claude Code arranca con herramientas, MCP y los settings y CLAUDE.md del usuario, y un correo malicioso podría usarlos.
 Motivo: Izan ya paga la suscripción y no quiere pagar la API aparte.
 
 ## D-010 Modelo local ligero, en inglés

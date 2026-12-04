@@ -2,6 +2,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 
@@ -9,6 +10,7 @@ SENSIBILIDADES = ("personal", "resumido")
 MODELO_LOCAL = "llama3.2:3b"
 MODELO_NUBE = "haiku"
 OLLAMA_URL = "http://localhost:11434"
+SISTEMA_NUBE = "Eres un componente interno de Zex. Responde solo con el texto que se te pide."
 
 
 class OllamaNoResponde(Exception):
@@ -68,14 +70,25 @@ class BackendClaude:
         return r.returncode == 0
 
     def generar(self, prompt: str, modelo: str) -> str:
+        # El modelo puede recibir contenido externo (correos, webs): sin herramientas, sin MCP,
+        # sin settings ni comandos, y en una carpeta vacía para que no lea ningún CLAUDE.md
+        # del proyecto (D-009).
+        orden = [
+            self.ruta, "-p", "--model", modelo,
+            "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
+            "--setting-sources", "", "--no-session-persistence",
+            "--system-prompt", SISTEMA_NUBE,
+        ]
         try:
-            r = subprocess.run(
-                [self.ruta, "-p", "--model", modelo],
-                input=prompt,
-                capture_output=True,
-                text=True,
-                timeout=120,
-            )
+            with tempfile.TemporaryDirectory() as vacia:
+                r = subprocess.run(
+                    orden,
+                    input=prompt,
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    cwd=vacia,
+                )
         except (OSError, subprocess.SubprocessError) as e:
             raise NubeNoDisponible(type(e).__name__) from e
         if r.returncode != 0:
