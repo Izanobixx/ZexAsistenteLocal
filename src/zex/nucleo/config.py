@@ -4,6 +4,7 @@ import tomllib
 from pathlib import Path
 
 from zex.nucleo.permisos import aplicar_permisos
+from zex.nucleo.privacidad import enmascarar_url, es_clave_url
 
 DEFECTO = """[poliformat]
 ical_url = ""
@@ -87,6 +88,8 @@ def _problemas(valor):
                     yield clave, False
             elif _es_secreto(clave):
                 yield clave, True
+            elif es_clave_url(clave) and interno != "":
+                yield clave, None
             else:
                 yield from _problemas(interno)
 
@@ -106,12 +109,16 @@ def _recorrer(datos: dict, prefijo: str, entorno: dict, lineas: list, avisos: li
             else:
                 texto = "****"
                 avisos.append(f"AVISO: {nombre} es un secreto literal. {USA_ENV.format(clave)}")
+        elif es_clave_url(clave):
+            texto = _literal(valor) if valor == "" else enmascarar_url(valor)
         elif isinstance(valor, dict):
             _recorrer(valor, nombre + ".", entorno, lineas, avisos)
             continue
         elif isinstance(valor, list) and (problemas := list(_problemas(valor))):
             texto = "****"
             for corta, secreto in problemas:
+                if secreto is None:
+                    continue
                 if secreto:
                     avisos.append(
                         f"AVISO: {nombre} contiene el secreto literal {corta}. "

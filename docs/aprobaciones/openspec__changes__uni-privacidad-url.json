@@ -1,0 +1,8 @@
+{
+  "ruta": "openspec/changes/uni-privacidad-url",
+  "sha256": "c25b1bf889c92a3da23a0d7a79af607e069b10c9d478a62243869e99ad46e780",
+  "tipo": "agente",
+  "por": "Izan Pinto Fortea",
+  "fecha": "2026-12-04T22:58:03.969Z",
+  "nota": "aprobador; informe docs/trabajo/aprobacion-uni-privacidad-url-spec.md 909100d292b4"
+}

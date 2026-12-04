@@ -2,7 +2,7 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 
-from zex.uni.descarga import motivo_fallo
+from zex.uni.descarga import descargar_siguiendo, motivo_fallo
 from zex.uni.ical import Entrega, FeedInvalido, hora_local, leer_feed
 
 CLAVE_ULTIMA = "uni.ultima_descarga"
@@ -75,7 +75,7 @@ def proximas(
 
 def obtener_entregas(url, descargar, con, ahora: datetime, zona: tzinfo | None) -> Resultado:
     try:
-        entregas = leer_feed(descargar(url, 20), zona)
+        entregas = leer_feed(descargar_siguiendo(url, descargar, 20), zona)
     except OSError as e:
         fallo = motivo_fallo(e)
     except FeedInvalido:
