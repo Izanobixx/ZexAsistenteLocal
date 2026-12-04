@@ -40,3 +40,8 @@ Motivo: el proyecto es de portfolio y tiene que poder usarlo cualquiera: atarlo 
 Estado: ACEPTADA (2026-12-04)
 OpenSpec exige que un MODIFIED copie el requisito entero, con sus escenarios antiguos y su título exacto. Esos escenarios ya tienen test en el change que los creó: el script de esqueletos solo genera tests para los escenarios que no están tal cual en openspec/specs/, y si aun así dos comparten número, el segundo se llama test_caN_b. Cobertura y trazabilidad se cuentan solo con los escenarios nuevos o modificados.
 Motivo: el primer change en modo cambio (nucleo-robustez) generaba tests duplicados que pytest pisaba en silencio.
+
+## D-008 El lint solo se exige sobre src/
+Estado: ACEPTADA (2026-12-04)
+ruff (y cualquier lint o comprobación de tipos) se exige sobre src/. Los tests de aceptación los escribe el autor-tests y quedan sellados: nadie puede corregir un fallo de lint en ellos, así que exigirlo bloquearía el flujo sin remedio.
+Motivo: el aprobador rechazó nucleo-robustez porque una task pedía ruff sobre tests/ y un test sellado de nucleo-config-cli no lo pasaba.
