@@ -19,6 +19,11 @@
 
       "Bash(node scripts/estado.mjs*)",
       "Bash(node scripts/slop.mjs*)",
+      "Bash(node scripts/aprobar-agente.mjs *)",
+      "Bash(uv add *)",
+      "Bash(git push -u origin *)",
+      "Bash(git pull*)",
+      "Bash(gh pr create *)",
       "Bash(node scripts/esqueletos.mjs *)",
       "Bash(node scripts/pausa.mjs listar)",
       "Bash(node scripts/pausa.mjs poner *)",
@@ -84,12 +89,9 @@
       "WebFetch(domain:code.claude.com)"
     ],
     "ask": [
-      "Bash(uv add *)",
       "Bash(uv remove *)",
       "Bash(npm install*)",
       "Bash(npm uninstall *)",
-      "Bash(git push*)",
-      "Bash(git pull*)",
       "Bash(git merge *)",
       "Bash(git rebase *)",
       "Bash(git reset *)",
@@ -98,7 +100,6 @@
       "Bash(git clean *)",
       "Bash(rm -r *)",
       "Bash(rm -rf *)",
-      "Bash(gh pr create *)",
       "Bash(gh api *)",
       "Bash(curl *)",
       "Bash(kill *)",
@@ -153,6 +154,7 @@
       "Edit(/.claude/hooks/**)",
       "Edit(/.claude/guardias/**)",
       "Edit(/docs/aprobaciones/**)",
+      "Edit(/.claude/autonomo)",
       "Edit(/.git/**)"
     ]
   },
