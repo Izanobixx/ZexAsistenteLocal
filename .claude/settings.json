@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "sonnet",
+  "enableAllProjectMcpServers": false,
+  "statusLine": {
+    "type": "command",
+    "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/budget.js\" statusline"
+  },
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Bash(pwd)",
+      "Bash(ls *)",
+      "Bash(which *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(mkdir -p *)",
+
+      "Bash(node scripts/estado.mjs*)",
+      "Bash(node scripts/esqueletos.mjs *)",
+      "Bash(node scripts/pausa.mjs listar)",
+      "Bash(node scripts/pausa.mjs poner *)",
+      "Bash(node .claude/hooks/budget.js report)",
+
+      "Bash(uv sync*)",
+      "Bash(uv run pytest*)",
+      "Bash(uv run ruff *)",
+      "Bash(uv run mypy*)",
+      "Bash(uv run python -m evals_runner *)",
+      "Bash(uvx pip-audit*)",
+
+      "Bash(npm ci*)",
+      "Bash(npm run *)",
+      "Bash(npm test*)",
+      "Bash(npm audit*)",
+      "Bash(npx vitest *)",
+      "Bash(npx tsc *)",
+
+      "Bash(openspec --version)",
+      "Bash(openspec list*)",
+      "Bash(openspec show *)",
+      "Bash(openspec validate*)",
+      "Bash(openspec status*)",
+      "Bash(openspec instructions *)",
+      "Bash(openspec archive *)",
+
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show *)",
+      "Bash(git branch*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch *)",
+      "Bash(git fetch*)",
+      "Bash(git rev-parse *)",
+      "Bash(git merge-base *)",
+      "Bash(git ls-files*)",
+
+      "Bash(gh issue list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh pr list*)",
+      "Bash(gh pr view *)",
+      "Bash(gh run list*)",
+      "Bash(gh run view *)",
+
+      "Edit(/src/**)",
+      "Edit(/tests/**)",
+      "Edit(/evals/**)",
+      "Edit(/docs/**)",
+      "Edit(/openspec/**)",
+      "Edit(/pyproject.toml)",
+      "Edit(/README.md)",
+      "Edit(/SPEC.md)",
+
+      "WebFetch(domain:docs.python.org)",
+      "WebFetch(domain:docs.astral.sh)",
+      "WebFetch(domain:docs.pytest.org)",
+      "WebFetch(domain:pypi.org)",
+      "WebFetch(domain:openspec.dev)",
+      "WebFetch(domain:docs.claude.com)",
+      "WebFetch(domain:code.claude.com)"
+    ],
+    "ask": [
+      "Bash(uv add *)",
+      "Bash(uv remove *)",
+      "Bash(npm install*)",
+      "Bash(npm uninstall *)",
+      "Bash(git push*)",
+      "Bash(git pull*)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git reset *)",
+      "Bash(git restore *)",
+      "Bash(git stash*)",
+      "Bash(git clean *)",
+      "Bash(rm -r *)",
+      "Bash(rm -rf *)",
+      "Bash(gh pr create *)",
+      "Bash(gh api *)",
+      "Bash(curl *)",
+      "Bash(kill *)",
+      "Edit(/.claude/agents/**)",
+      "Edit(/.claude/skills/**)",
+      "Edit(/.claude/commands/**)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/scripts/**)"
+    ],
+    "deny": [
+      "Bash(sudo *)",
+      "Bash(su *)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(nc *)",
+      "Bash(wget *)",
+      "Bash(eval *)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(npm publish*)",
+      "Bash(uv publish*)",
+      "Bash(npm install -g*)",
+      "Bash(gh repo delete*)",
+      "Bash(gh repo edit*)",
+      "Bash(gh secret*)",
+      "Bash(gh auth token*)",
+      "Bash(printenv*)",
+      "Bash(env)",
+      "Bash(*API_KEY*)",
+      "Bash(*TOKEN*)",
+      "Bash(*.ssh/*)",
+      "Bash(*.git-credentials*)",
+
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/secrets/**)",
+      "Read(**/credentials*.json)",
+      "Read(**/token*.json)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.git-credentials)",
+      "Read(~/.config/gh/**)",
+
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/guardias/**)",
+      "Edit(/docs/aprobaciones/**)",
+      "Edit(/.git/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/budget.js\" session",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Task|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/budget.js\" pre-agent",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/guardias/guardia.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/guardias/al-terminar.mjs\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

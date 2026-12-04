@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+dist/
+coverage/
+*.log
+
+# Secretos y datos personales: nunca al repo
+.env
+.env.*
+*.db
+*.db-journal
+secrets/
+credentials*.json
+token*.json
+data/
+
+# Claude Code: local por persona
+.claude/settings.local.json
+.claude/scratchpad/
+.claude/.estado/

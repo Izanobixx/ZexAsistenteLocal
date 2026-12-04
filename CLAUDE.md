@@ -1,0 +1,25 @@
+# Asistente de productividad
+
+Asistente de IA (local o nube) que ayuda con la productividad: resume correos y propone respuestas, conoce las entregas de la universidad y propone con qué ponerse, y automatiza tareas según los permisos que le des. El producto está definido en SPEC.md.
+
+## Sistema de agentes (SDD ligero)
+Comandos (los lanza una persona, con /clear entre un change y el siguiente):
+1. `/spec <change> [cambio]`: el arquitecto escribe la spec a partir de docs/peticiones/<change>.md. PUERTA SPEC.
+2. `/construir <change>`: esqueletos, autor-tests (tests + evals si hay LLM), programador, revisor. PUERTA FINAL.
+3. `/cambio <change>`: modifica algo que ya existe; pausa lo afectado y sigue el flujo normal en modo cambio.
+
+Agentes: arquitecto, autor-tests, programador y revisor (.claude/agents/). Skills en .claude/skills/.
+
+Dónde vive todo: peticiones en docs/peticiones/, specs en openspec/, código en src/, tests en tests/aceptacion/, evals en evals/, informes de agentes en docs/trabajo/, sellos en docs/aprobaciones/, decisiones en docs/memoria/decisiones.md.
+Estado en cualquier momento: `node scripts/estado.mjs`. Rutas y stack: scripts/rutas.mjs.
+
+## Reglas duras
+- La spec manda: primero spec sellada, después pruebas selladas y después código. El código no cambia ni pruebas ni spec.
+- Solo una persona aprueba, en su terminal: `node scripts/aprobar.mjs <ruta>`. Ningún agente sella ni se salta una puerta. Mejor si sella quien no lanzó el flujo.
+- Una rama por change, con el nombre del change. Nadie hace push a main.
+- Los agentes se pasan rutas, nunca contenido. Si una guardia bloquea, no se busca otro camino.
+- Las decisiones con (PROPUESTA) no están decididas.
+- Por defecto, solo lectura: el asistente nunca envía, borra ni publica sin confirmación (D-001).
+
+## Fuera del flujo
+La sesión principal puede prototipar a mano (la guardia solo restringe a los subagentes y lo que nadie debe tocar). Regla práctica: lo caro de revertir (permisos, credenciales, almacenamiento, local vs nube) pasa por spec; lo barato (prompts, UI) se prototipa y se documenta después.
