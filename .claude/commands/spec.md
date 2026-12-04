@@ -22,7 +22,7 @@ Eres el orquestador: delegas y pasas RUTAS, nunca contenido de ficheros.
 
 ### Paso 2: PUERTA SPEC
 - Muestra la RUTA, REQUISITOS/ESCENARIOS/LLM y los puntos "PARA LA PERSONA".
-- Indica: "revisad openspec/changes/<change>/ y, preferiblemente quien NO lanzó este flujo, en su terminal: `node scripts/aprobar.mjs openspec/changes/<change>`".
+- Indica: "revisa openspec/changes/<change>/ con calma (mejor tras un descanso, como si la hubiera escrito otro) y, si te convence, en tu terminal: `node scripts/aprobar.mjs openspec/changes/<change>`".
 - PARA. Cuando la persona diga que está sellado, comprueba con `node scripts/estado.mjs <change>` que la spec sale INTACTO y sugiere `/construir <change>`.
 
 Al final de cada paso, una línea: qué se ha hecho y qué toca.
