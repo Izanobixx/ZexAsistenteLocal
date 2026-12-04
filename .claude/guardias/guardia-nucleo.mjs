@@ -18,6 +18,7 @@ import {
   sha256,
 } from '../../scripts/lib.mjs';
 import { RUTAS } from '../../scripts/rutas.mjs';
+import { buscarSlop, exenta } from '../../scripts/slop.mjs';
 
 class Bloqueo extends Error {}
 const bloquear = (motivo) => {
@@ -154,6 +155,7 @@ const PERMITIDOS_REVISOR = [
   /^npm\s+run\s+(build|lint|evals|test(:[\w:-]+)?)(\s|$)/,
   // sistema
   /^node\s+scripts\/estado\.mjs(\s|$)/,
+  /^node\s+scripts\/slop\.mjs(\s|$)/,
   /^openspec\s+(show|list|validate)(\s|$)/,
   /^git\s+(diff|log|show|status)(\s|$)/,
 ];
@@ -368,6 +370,25 @@ function bashMuta(rol, cmd) {
     }
 }
 
+// ---- Sin slop (skill sin-slop) ---------------------------------------------
+function sinSlop(texto, donde) {
+  const h = buscarSlop(texto);
+  if (!h.length) return;
+  const lista = h.slice(0, 5).map((x) => `línea ${x.linea}: ${x.que}`).join('; ');
+  bloquear(`${donde} tiene caracteres de AI slop (${lista}). Reescríbelo sin ellos; ver .claude/skills/sin-slop/SKILL.md`);
+}
+
+// Commits, PRs e issues: el mensaje también cuenta.
+const RE_MENSAJE = /\b(git\s+commit|gh\s+(pr|issue)\s+(create|edit|comment))\b/;
+
+function textoEscrito(tool, ti) {
+  if (tool === 'Write') return ti.content;
+  if (tool === 'Edit') return ti.new_string;
+  if (tool === 'MultiEdit') return (ti.edits ?? []).map((e) => e.new_string ?? '').join('\n');
+  if (tool === 'NotebookEdit') return ti.new_source;
+  return '';
+}
+
 // ---- Principal -------------------------------------------------------------
 function decidir(entrada, rol) {
   const tool = entrada.tool_name;
@@ -379,6 +400,7 @@ function decidir(entrada, rol) {
     const cmd = ti.command;
     if (typeof cmd !== 'string' || !cmd.trim()) bloquear('Bash sin comando');
     prohibidosGlobales(cmd);
+    if (RE_MENSAJE.test(cmd)) sinSlop(cmd, 'el mensaje del commit o de la PR');
     if (rol === 'revisor') bashRevisor(cmd.trim());
     bashMuta(rol, cmd);
     return;
@@ -388,6 +410,7 @@ function decidir(entrada, rol) {
   const f = tool === 'NotebookEdit' ? (ti.notebook_path ?? ti.file_path) : ti.file_path;
   if (typeof f !== 'string' || !f) bloquear(`${tool} sin ruta de fichero`);
   const p = rel(f);
+  if (!p.startsWith('..') && !exenta(p)) sinSlop(textoEscrito(tool, ti) ?? '', p);
 
   if (rol === 'revisor') {
     const rama = ramaActual();

@@ -18,6 +18,7 @@
       "Bash(mkdir -p *)",
 
       "Bash(node scripts/estado.mjs*)",
+      "Bash(node scripts/slop.mjs*)",
       "Bash(node scripts/esqueletos.mjs *)",
       "Bash(node scripts/pausa.mjs listar)",
       "Bash(node scripts/pausa.mjs poner *)",
