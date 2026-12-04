@@ -1,5 +1,5 @@
 ## 1. Proyecto
-- [ ] 1.1 ruff en el grupo dev de pyproject.toml y `[tool.ruff]` con `target-version = "py312"`, `line-length = 100` y reglas `E`, `F`, `I`; `uv run ruff check` pasa sobre src/ y tests/
+- [ ] 1.1 ruff en el grupo dev de pyproject.toml y `[tool.ruff]` con `target-version = "py312"`, `line-length = 100` y reglas `E`, `F`, `I`; `uv run ruff check src` pasa (D-008: tests/ no se revisa)
 
 ## 2. Núcleo
 - [ ] 2.1 `aplicar_permisos(ruta, modo, plataforma)` en src/zex/nucleo/permisos.py, sin cambio de modo con `win32`

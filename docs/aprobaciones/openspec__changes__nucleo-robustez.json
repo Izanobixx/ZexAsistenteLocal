@@ -1,0 +1,8 @@
+{
+  "ruta": "openspec/changes/nucleo-robustez",
+  "sha256": "84806afa8c076a3b7fbcec463ba85336a1d483a875e47a369c4b72bc8857dc32",
+  "tipo": "agente",
+  "por": "Izan Pinto Fortea",
+  "fecha": "2026-12-04T13:50:54.587Z",
+  "nota": "aprobador; informe docs/trabajo/aprobacion-nucleo-robustez-spec.md 7beaec6945cf"
+}

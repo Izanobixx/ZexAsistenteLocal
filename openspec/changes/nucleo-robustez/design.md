@@ -3,10 +3,10 @@
 - `aplicar_permisos(ruta, modo, plataforma)` en `src/zex/nucleo/permisos.py`: llama a `os.chmod` salvo con `win32`. Es el único sitio del núcleo que cambia modos.
 - `crear_config_defecto(ruta, plataforma)` y `abrir_almacen(ruta_db, plataforma)` reciben la plataforma y usan `aplicar_permisos`. Nada de `sys.platform` en `src/zex/nucleo/`; solo `principal()` lo lee.
 - `cargar_config(ruta)` lee con `Path.read_bytes`, decodifica UTF-8 y lanza `ConfigIlegible(ruta, motivo)` o `ConfigInvalida(ruta, linea, mensaje)`. Con un `OSError` que no es `PermissionError`, el motivo es su `strerror` (o `str(e)` si no lo tiene).
-- `formatear_config` decide por este orden: clave `_env` (cadena: estado; otro tipo: no válido, sin recorrerla), clave de secreto (`""`: literal y sin aviso; otro valor: `****`, sin recorrerla), lista que contiene, recorriendo tablas, subtablas y listas anidadas hasta el fondo, una clave de secreto (con cualquier valor, también `""`) o una `_env` no cadena (`****`), resto literal.
+- `formatear_config` decide por este orden: clave `_env` (cadena: estado; otro tipo: no válido, sin recorrerla), clave de secreto (`""`: literal y sin aviso; otro valor: `****`, sin recorrerla), lista que contiene, recorriendo tablas, subtablas y listas anidadas hasta el fondo, una clave de secreto (con cualquier valor, también `""`) o una `_env` no cadena (`****`), resto literal. Una lista sin nada de eso sale en literal, con sus `_env` cadena sin estado: el estado solo se calcula fuera de listas.
 - Avisos: secreto directo `AVISO: <clave> es un secreto literal. Los secretos van en variables de entorno: usa <corta>_env con el nombre de la variable.` (como ahora). Dentro de una lista, una línea por clave interna: `AVISO: <lista> contiene el secreto literal <corta>. Los secretos van en variables de entorno: usa <corta>_env con el nombre de la variable.` o `AVISO: <lista> contiene <corta> con un valor no válido: debe ser el nombre de una variable.`
 - Errores por stderr: `ERROR: <ruta>: línea N: <mensaje>`, `ERROR: <ruta>: no se puede leer: <motivo>`, `ERROR: falta la variable de entorno <NOMBRE>`. Códigos de salida de `main`: 0 correcto, 2 configuración inválida o ilegible y uso incorrecto de la CLI (como hasta ahora, antes de mirar el entorno), 3 entorno incompleto.
-- ruff en el grupo dev de pyproject.toml, con `[tool.ruff]` mínimo: `target-version = "py312"`, `line-length = 100`, reglas `E`, `F` e `I`.
+- ruff en el grupo dev de pyproject.toml, con `[tool.ruff]` mínimo: `target-version = "py312"`, `line-length = 100`, reglas `E`, `F` e `I`. Se exige solo sobre src/ (D-008); tests/ no se revisa.
 
 ## Permisos y datos
 - Sin conectores. Mismos ficheros que `nucleo-config-cli`: `config.toml` y `zex.db`, permisos 700 y 600 fuera de Windows.
@@ -33,7 +33,7 @@ No.
 - Tests afectados en tests/aceptacion/test_nucleo_config_cli.py: `test_ca4`, `test_ca5`, `test_ca6` y `test_ca8`. No cambian y siguen pasando. `test_ca2` y `test_ca7` pasan por `main`, que ya reenvía la plataforma.
 
 ## Decisiones
-- D-005 núcleo sin interfaz; D-006 multiplataforma, permisos detrás de una interfaz por plataforma. La falta de `APPDATA` es un error y no una degradación: sin directorio no hay dónde guardar nada. D-007 para los escenarios copiados en los MODIFIED.
+- D-005 núcleo sin interfaz; D-006 multiplataforma, permisos detrás de una interfaz por plataforma. La falta de `APPDATA` es un error y no una degradación: sin directorio no hay dónde guardar nada. D-007 para los escenarios copiados en los MODIFIED. D-008 lint solo sobre src/.
 - Sin respuesta en modo autónomo, se elige lo conservador: dentro de una lista se enmascara cualquier clave de secreto, también con `""`, para no añadir una excepción sin test; el uso incorrecto mantiene el 2 y va antes que el entorno, como en el código actual.
 
 ## Fuera de alcance

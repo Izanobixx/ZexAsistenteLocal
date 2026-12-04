@@ -7,9 +7,9 @@ La revisión de `nucleo-config-cli` dejó hallazgos pendientes: un secreto que n
 - En Windows, si falta `APPDATA` o `LOCALAPPDATA`, código 3 con la variable que falta. `--version` y el uso incorrecto de la CLI se resuelven antes y no cambian.
 - Las claves `_env` con un valor que no es una cadena se marcan como no válidas sin mostrar el valor.
 - Los permisos 700 y 600 siguen a la plataforma que reciben las funciones del núcleo.
-- ruff en las dependencias de desarrollo.
+- ruff en las dependencias de desarrollo, exigido solo sobre src/ (D-008).
 
-Se modifican (MODIFIED) "Enmascarar secretos literales", "Error ante TOML mal formado" y "Directorios según la plataforma", como pide la petición, y "Estado de las variables de entorno de secretos", que pasa a aplicarse solo a valores cadena. "Permisos según la plataforma recibida" es nuevo (ADDED). Los escenarios antiguos de esos requisitos se copian con su título exacto, como exige OpenSpec, y no generan tests nuevos (D-007).
+Se modifican (MODIFIED) "Enmascarar secretos literales", "Error ante TOML mal formado" y "Directorios según la plataforma", como pide la petición, y "Estado de las variables de entorno de secretos", que pasa a aplicarse solo a valores cadena fuera de listas. "Permisos según la plataforma recibida" es nuevo (ADDED). Los escenarios antiguos de esos requisitos se copian con su título exacto, como exige OpenSpec, y no generan tests nuevos (D-007).
 
 Criterios que cubre: CA1 a CA6 de docs/peticiones/nucleo-robustez.md, un Scenario por criterio, en la capacidad `nucleo`.
 
