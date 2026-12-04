@@ -3,7 +3,10 @@ name = "zex"
 version = "0.1.0"
 description = "Zex, asistente de productividad local"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "icalendar>=6",
+    "tzdata>=2026.6",
+]
 
 [project.scripts]
 zex = "zex.cli:principal"
