@@ -41,7 +41,7 @@ Retoma desde el primer paso que el estado no dé por hecho. Para comprobar en cu
 
 ### Paso 6: PUERTA FINAL
 - Resume en 5 líneas: escenarios, tests, evals, intentos en rojo, rechazos y hallazgos MEDIA/BAJA.
-- Indica: "revisad y, quien no lanzó /construir, abre el PR (git push -u origin $ARGUMENTS) y lo fusiona con el CI en verde". No hagas push ni abras el PR tú. PARA.
+- Indica: "revisa el diff y el informe de QA; si te convence, abre el PR (git push -u origin $ARGUMENTS) y fusiónalo con el CI en verde". No hagas push ni abras el PR tú. PARA.
 
 ### Paso 7: Tras el merge (cuando la persona lo confirme)
 - `git switch main`; la persona hace `git pull`.
