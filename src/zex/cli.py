@@ -13,6 +13,16 @@ from zex.nucleo.config import (
     crear_config_defecto,
     formatear_config,
 )
+from zex.nucleo.llm import (
+    OLLAMA_URL,
+    SENSIBILIDADES,
+    BackendClaude,
+    BackendOllama,
+    Enrutador,
+    NubeNoDisponible,
+    OllamaNoResponde,
+    detectar_claude,
+)
 from zex.nucleo.rutas import EntornoIncompleto, directorios
 from zex.uni.descarga import descargar_https, dominio
 from zex.uni.entregas import FEED_INVALIDO, obtener_entregas, proximas
@@ -110,8 +120,38 @@ def _entregas(args, dirs, plataforma, stdout, stderr, descargar, ahora, zona) ->
     return 0
 
 
+def _llm(args, dirs, plataforma, stdout, stderr, enrutador) -> int:
+    if enrutador is None:
+        ruta_config = Path(str(dirs.config)) / "config.toml"
+        if not ruta_config.exists():
+            crear_config_defecto(ruta_config, plataforma)
+        config = _leer_config(ruta_config, stderr)
+        if config is None:
+            return 2
+        url = config.get("llm", {}).get("ollama_url", OLLAMA_URL)
+        enrutador = Enrutador(
+            config, BackendOllama(url), BackendClaude(detectar_claude() or "claude"), stderr
+        )
+    try:
+        print(enrutador.responder(args.prompt, args.contenido), file=stdout)
+    except (OllamaNoResponde, NubeNoDisponible) as e:
+        print(f"ERROR: {e}", file=stderr)
+        return 1
+    return 0
+
+
 def main(
-    argv, entorno, plataforma, home, stdout, stderr, *, descargar=None, ahora=None, zona=None
+    argv,
+    entorno,
+    plataforma,
+    home,
+    stdout,
+    stderr,
+    *,
+    descargar=None,
+    ahora=None,
+    zona=None,
+    enrutador=None,
 ) -> int:
     parser = argparse.ArgumentParser(prog="zex")
     parser.add_argument("--version", action="store_true")
@@ -119,6 +159,9 @@ def main(
     subcomandos.add_parser("config")
     p_entregas = subcomandos.add_parser("entregas")
     p_entregas.add_argument("--dias", type=_dias, default=14)
+    p_llm = subcomandos.add_parser("llm")
+    p_llm.add_argument("prompt")
+    p_llm.add_argument("--contenido", choices=SENSIBILIDADES, required=True)
     args = parser.parse_args(argv)
 
     if args.version:
@@ -134,6 +177,9 @@ def main(
         for variable in e.variables:
             print(f"ERROR: falta la variable de entorno {variable}", file=stderr)
         return 3
+
+    if args.comando == "llm":
+        return _llm(args, dirs, plataforma, stdout, stderr, enrutador)
 
     if args.comando == "entregas":
         return _entregas(

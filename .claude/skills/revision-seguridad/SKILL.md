@@ -18,7 +18,7 @@ Este producto lee correo, calendario y la web de la universidad de una persona. 
 4. Datos personales en logs (ALTA). Ni contenido de correos, ni direcciones, ni notas en logs o excepciones:
        grep -rnE 'log(ger)?\.(debug|info|warning|error)|print\(' src
    Revisa qué se interpola en cada uno.
-5. Inyección de prompt (ALTA). El contenido externo llega al LLM delimitado como dato (skill evals) y en esa llamada el modelo no tiene herramientas de escritura. Hay casos de inyección en las evals y pasan.
+5. Inyección de prompt (ALTA). Si el código llama a `claude -p`, la orden lleva `--tools ""`, `--strict-mcp-config`, `--setting-sources ""` y una carpeta de trabajo vacía (D-009); sin eso es ALTA aunque hoy no haya prompts. El contenido externo llega al LLM delimitado como dato (skill evals) y en esa llamada el modelo no tiene herramientas de escritura. Hay casos de inyección en las evals y pasan.
 6. Sin ejecución dinámica (ALTA). Vacío:
        grep -rnE 'eval\(|exec\(|subprocess|os\.system|pickle\.loads' src
 7. Almacenamiento local (MEDIA). Lo que se guarda (SQLite, caché) es lo que dice design.md, con la retención que dice, y fuera del repo (ruta en .gitignore).
