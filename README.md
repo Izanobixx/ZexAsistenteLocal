@@ -1,6 +1,6 @@
-# asistente-productividad
+# ZexAsistenteLocal
 
-Asistente de IA (local o nube) para la productividad de estudiantes: correo, entregas de la universidad, planificación y automatizaciones. Ver [SPEC.md](SPEC.md).
+**Zex** es un asistente de IA (local o nube) para la productividad de estudiantes: correo, entregas de la universidad, planificación y automatizaciones. Ver [SPEC.md](SPEC.md).
 
 ## Cómo se trabaja
 Spec-driven development ligero con un sistema de agentes de Claude Code (ver [CLAUDE.md](CLAUDE.md)).

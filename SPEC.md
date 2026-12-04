@@ -1,4 +1,4 @@
-# SPEC del producto
+# SPEC del producto: Zex
 
 > Borrador. Las secciones marcadas con TODO están por decidir entre los dos. Cada change concreto tiene su spec en openspec/; este documento solo fija el marco.
 

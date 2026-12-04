@@ -1,6 +1,6 @@
 ---
 name: revision-seguridad
-description: Checklist de seguridad y privacidad del revisor para el asistente de productividad (permisos de conectores, secretos, datos personales, inyección de prompt), con el comando que da la evidencia de cada punto. Úsalo en cada revisión.
+description: Checklist de seguridad y privacidad del revisor para Zex, el asistente de productividad (permisos de conectores, secretos, datos personales, inyección de prompt), con el comando que da la evidencia de cada punto. Úsalo en cada revisión.
 user-invocable: false
 ---
 
