@@ -23,6 +23,7 @@ Retoma desde el primer paso que el estado no dé por hecho. Para comprobar en cu
 - Si tests NO_EXISTE: `node scripts/esqueletos.mjs $ARGUMENTS`. Si salen SIN_SELLO (esqueleto de una ejecución anterior), no lo regeneres.
 - Subagente autor-tests con change=$ARGUMENTS.
 - Comprueba con el estado que los tests (y las evals, si el arquitecto dijo LLM: sí) salen INTACTO: los sella el hook.
+- Commit de tests/aceptacion/, evals/, tests/fixtures/ (si existen) y docs/aprobaciones/: "test(<capacidad>): tests de aceptación de $ARGUMENTS". El autor-tests no puede hacer commits: si no lo haces tú, la PR sale sin tests.
 - OK_CON_SUPUESTOS o VERDES ANTES DE PROGRAMAR: díselo a la persona en una línea y sigue.
 - BLOQUEADO: muestra el motivo y PARA.
 
@@ -32,19 +33,20 @@ Retoma desde el primer paso que el estado no dé por hecho. Para comprobar en cu
 
 ### Paso 4: Tareas (programador en VERDE)
 - Marca [x] en openspec/changes/$ARGUMENTS/tasks.md las tasks que docs/trabajo/impl-$ARGUMENTS.md da por hechas. Nada más.
+- Commit de tasks.md y docs/trabajo/impl-$ARGUMENTS.md: "docs(trabajo): tasks e informe de implementación de $ARGUMENTS". Va antes del revisor para que el diff que revisa sea el definitivo.
 
 ### Paso 5: QA
 - Subagente revisor con change=$ARGUMENTS.
 - Lee solo la primera línea de docs/trabajo/qa-$ARGUMENTS.md o el VEREDICTO del mensaje final.
 - RECHAZADO: vuelve al paso 3 con qa. Como máximo 2 rechazos; al tercero, PARA y pide ayuda.
-- APROBADO (diff vigente): sigue.
+- APROBADO (diff vigente): commit de docs/trabajo/ y docs/aprobaciones/ ("docs(trabajo): QA de $ARGUMENTS"; no cambia el diff revisado, esas carpetas están excluidas del hash) y sigue.
 
 ### Paso 6: PUERTA FINAL
 Modo AUTÓNOMO (existe .claude/autonomo):
 - Subagente aprobador con change=$ARGUMENTS y puerta=final. Lee solo su APROBACION y su RUTA.
 - RECHAZADA: vuelve al paso 3 pasando al programador qa=docs/trabajo/aprobacion-$ARGUMENTS-final.md, y después repite los pasos 4, 5 y 6. Estos rechazos cuentan junto con los del revisor: como máximo 2 en total; al tercero, PARA y avisa a Izan.
 - APROBADA:
-  1. Commit de lo que quede (docs/trabajo/ y tasks.md): "docs(trabajo): informes de $ARGUMENTS".
+  1. Commit del informe del aprobador (docs/trabajo/): "docs(trabajo): aprobación de $ARGUMENTS". `git status` tiene que quedar limpio.
   2. `git push -u origin $ARGUMENTS`.
   3. `gh pr create --base main --head $ARGUMENTS --title "<tipo>(<capacidad>): <qué hace el change>" --body-file docs/trabajo/aprobacion-$ARGUMENTS-final.md`.
   4. Resume en 5 líneas (escenarios, tests, evals, rechazos, hallazgos MEDIA/BAJA), da la URL de la PR y PARA: el merge lo hace Izan.
