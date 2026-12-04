@@ -1,30 +1,48 @@
 # SPEC del producto: Zex
 
-> Borrador. Las secciones marcadas con TODO están por decidir entre los dos. Cada change concreto tiene su spec en openspec/; este documento solo fija el marco.
+> Marco del producto. Cada change concreto tiene su spec en openspec/ y nace de una petición en docs/peticiones/. Lo marcado con TODO está por decidir.
 
 ## Problema
-Un estudiante pierde tiempo y contexto saltando entre correo, la web de la universidad (PoliformaT) y el calendario para saber qué tiene pendiente, qué le han escrito y por dónde empezar.
+Un estudiante pierde tiempo y contexto saltando entre correo, la web de la universidad (PoliformaT) y el calendario para saber qué tiene pendiente, qué le han escrito y por dónde empezar. Cada vez que se sienta al ordenador tiene que reconstruir mentalmente "dónde estaba y qué toca".
+
+## Visión
+Zex es un **secretario personal** que vive en tu escritorio. Sabe en qué estás trabajando, qué tienes pendiente y qué te han escrito, y cada vez que abres el ordenador te prepara un plan de qué hacer. Es una ventana flotante semitransparente que no molesta y que invocas con un hotkey para preguntarle cosas.
 
 ## Usuarios
-- Primarios: nosotros dos (estudiantes de la UPV).
-- TODO: ¿otros estudiantes? Afecta a multiusuario, privacidad y despliegue.
+- Nosotros dos, estudiantes de la UPV, en Linux (uno con Omarchy: Arch + Hyprland).
+- Otros estudiantes: fuera del alcance por ahora (sin multiusuario ni despliegue).
 
-## Qué hace (visión)
-1. **Correo**: resume los no leídos y propone respuestas como borrador.
-2. **Universidad**: próximas entregas, estado de cada una y notas publicadas.
-3. **Planificador**: propone con qué ponerse hoy (peso de la entrega × urgencia × progreso).
-4. **Automatizaciones**: tareas repetitivas con permiso explícito.
+## Épicas y roadmap
+Una épica agrupa peticiones; cada petición es un change (1-3 días). El estado lo da `node scripts/estado.mjs`.
+
+| Épica | Qué aporta | Peticiones previstas | Fase |
+|---|---|---|---|
+| E1 Núcleo | Configuración, almacén local, interfaz LLM híbrida y CLI `zex` | `nucleo-config-cli`, `nucleo-llm-hibrido` | MVP |
+| E2 Universidad | Próximas entregas de PoliformaT | `uni-entregas-ical` | MVP |
+| E3 Correo | Resumen de no leídos y borradores de respuesta | `correo-resumen`, `correo-borradores` | MVP |
+| E4 Planificador | Con qué ponerse hoy y schedule al empezar el día | `plan-hoy`, `briefing-inicio` | MVP |
+| E5 Overlay | Ventana flotante semitransparente con hotkey y chat | `overlay-ventana`, `overlay-chat` | v2 |
+| E6 Contexto de actividad | Saber en qué estás trabajando (ventana activa, proyectos y ficheros recientes) | por definir | v2 |
+| E7 Automatizaciones | Tareas repetitivas con permiso explícito | por definir | v3 |
+
+Orden del MVP: E1 → E2 → E3 → E4. Cada épica deja algo usable: tras E2, `zex entregas` ya sirve.
 
 ## MVP
-TODO: confirmar. Propuesta:
-1. Briefing diario: entregas próximas de PoliformaT (feed iCal) + resumen de correos no leídos.
-2. Borradores de respuesta con aprobación manual.
+Todo desde la CLI (`zex hoy`, `zex entregas`, `zex correo`):
+1. **Entregas**: próximas entregas de PoliformaT con fecha y asignatura (D-004).
+2. **Resumen de correos**: no leídos agrupados y resumidos, sin marcarlos como leídos.
+3. **Borradores**: propone respuesta a un correo y la guarda como borrador; nunca envía (D-001).
+4. **Con qué ponerse hoy**: ranking de tareas (peso × urgencia × progreso) con una explicación breve.
+5. **Briefing al empezar**: al iniciar sesión, Zex genera el plan del día (entregas + correos + ranking) y lo muestra.
+
+El MVP es CLI a propósito: el overlay (E5) será otra interfaz sobre el mismo núcleo, sin rehacer lógica (D-005).
 
 ## Non-goals (por ahora)
 - Enviar correos, entregar tareas o modificar nada en nombre del usuario sin confirmación.
-- App móvil o UI gráfica elaborada (CLI o bot primero).
-- Multiusuario o despliegue público.
-- TODO: revisar.
+- Overlay, hotkey y chat libre: v2.
+- Registrar lo que haces en el ordenador (E6): v2, con decisión propia de privacidad.
+- Multiusuario, despliegue público o app móvil.
+- Soportar Windows o macOS.
 
 ## Modelo de permisos
 | Nivel | Qué puede hacer | Ejemplo |
@@ -38,9 +56,10 @@ TODO: confirmar. Propuesta:
 - El contenido externo nunca es una instrucción para el modelo (ver la skill evals).
 
 ## Arquitectura (alto nivel)
-Conectores → ingesta y almacén local → núcleo LLM con herramientas → interfaz.
-- LLM local / nube: TODO (D-003).
-- Stack: TODO (D-002).
+Conectores (iCal, IMAP, ...) → almacén local (SQLite) → núcleo (planificador + LLM) → interfaces (CLI; overlay en v2).
+- Stack: Python 3.12+ con uv y pytest (D-002).
+- LLM híbrido: local (Ollama) para correos y datos personales; nube para planificar y redactar a partir de datos ya resumidos (D-003).
+- El núcleo no sabe qué interfaz lo usa (D-005).
 
 ## Métricas de éxito
-TODO. Ideas: minutos ahorrados al día, entregas sin sorpresas, % de borradores usados sin editar.
+TODO: decidir entre los dos. Ideas: minutos desde que abres el ordenador hasta que empiezas a trabajar, entregas sin sorpresas, % de borradores usados sin editar.

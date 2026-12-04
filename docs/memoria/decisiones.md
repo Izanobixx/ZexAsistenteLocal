@@ -8,16 +8,21 @@ Todo conector empieza en solo lectura. Cualquier acción que escriba fuera (envi
 Motivo: confianza y seguridad; un asistente que actúa solo con acceso a tu correo es un riesgo enorme ante inyección de prompt.
 
 ## D-002 Stack del producto
-Estado: (PROPUESTA)
-Python 3.12+ con uv y pytest. El sistema de agentes ya está configurado para python (scripts/rutas.mjs: STACK); si elegís TypeScript, se cambia ahí a 'node'.
-Motivo: ecosistema de LLM y scraping, y es lo que más usáis.
+Estado: ACEPTADA (Izan, 2026-12-04)
+Python 3.12+ con uv y pytest. El sistema de agentes ya está configurado para python (scripts/rutas.mjs: STACK).
+Motivo: ecosistema de LLM, scraping e IMAP.
 
-## D-003 LLM local o en la nube
-Estado: (PROPUESTA)
-Interfaz común de LLM con dos implementaciones: local (Ollama) para el contenido sensible y nube (API) para lo pesado. Qué va a cada una se decide por capacidad.
+## D-003 LLM híbrido
+Estado: ACEPTADA (Izan, 2026-12-04)
+Interfaz común de LLM con dos implementaciones: local (Ollama) para el contenido sensible (correos, datos personales) y nube (API) para planificar y redactar a partir de datos ya resumidos en local. Qué va a cada una lo fija el design.md de cada change.
 Motivo: privacidad sin renunciar a calidad.
 
 ## D-004 PoliformaT por iCal antes que scraping
 Estado: (PROPUESTA)
 Las entregas se leen del feed iCal de PoliformaT. Scraping (con sesión guardada, nunca la contraseña) solo para lo que el iCal no da (notas, estado de entrega).
 Motivo: más estable, sin login y sin riesgo de bloqueo.
+
+## D-005 MVP en CLI; el núcleo no depende de la interfaz
+Estado: ACEPTADA (Izan, 2026-12-04)
+El MVP se usa desde la CLI `zex`. Toda la lógica vive en el núcleo (src/zex/), que expone funciones que la CLI solo formatea. El overlay de v2 será otra interfaz sobre las mismas funciones.
+Motivo: la CLI es lo más rápido de construir y testear; separar núcleo e interfaz evita rehacer lógica al pasar al overlay.
