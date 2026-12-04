@@ -45,3 +45,18 @@ Motivo: el primer change en modo cambio (nucleo-robustez) generaba tests duplica
 Estado: ACEPTADA (2026-12-04)
 ruff (y cualquier lint o comprobación de tipos) se exige sobre src/. Los tests de aceptación los escribe el autor-tests y quedan sellados: nadie puede corregir un fallo de lint en ellos, así que exigirlo bloquearía el flujo sin remedio.
 Motivo: el aprobador rechazó nucleo-robustez porque una task pedía ruff sobre tests/ y un test sellado de nucleo-config-cli no lo pasaba.
+
+## D-009 LLM en la nube a través de la suscripción de Claude
+Estado: ACEPTADA (2026-12-04)
+La implementación "nube" de la interfaz de LLM (D-003) llama a Claude Code en modo headless (`claude -p --model <modelo>`), con la sesión de la suscripción del usuario. Sin API ni claves.
+- Modelo por defecto: haiku, configurable.
+- Comprueba al arrancar que `claude` existe y tiene sesión; si no está, si falla o si devuelve un error de límite de uso, Zex usa el modelo local y avisa una vez.
+- Consume del mismo límite del plan que el desarrollo: las llamadas a la nube son pocas y cortas (planificar y redactar a partir de datos ya resumidos en local).
+- Uso personal: si Zex tiene algún día más usuarios, cada uno usa su propia cuenta o se pasa a la API.
+- Los tests nunca llaman a `claude`: usan un doble. Solo las evals llaman a los modelos reales.
+Motivo: Izan ya paga la suscripción y no quiere pagar la API aparte.
+
+## D-010 Modelo local ligero, en inglés
+Estado: ACEPTADA (2026-12-04)
+La implementación local de la interfaz de LLM usa Ollama con `llama3.2:3b` por defecto (unos 2 GB de VRAM), configurable. Tiene que poder quedarse en segundo plano sin estorbar al resto del ordenador. Se acepta que trabaje y responda en inglés.
+Motivo: el equipo de Izan tiene una RTX 2060 de 6 GB y Zex corre mientras él hace otras cosas; la calidad en español no compensa el consumo de un modelo mayor.
