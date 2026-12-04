@@ -14,6 +14,7 @@ Eres el orquestador: delegas y pasas RUTAS, nunca contenido de ficheros.
 ### Paso 0: Petición y rama
 - Si no existe docs/peticiones/<change>.md: para y di a la persona que la escriba copiando docs/peticiones/_plantilla.md. No la escribas tú salvo que te lo pida, y en ese caso hazlo con ella, preguntando.
 - Si la rama actual no es <change>: `git switch <change>`, o `git switch -c <change>` desde main si no existe.
+- Si `node scripts/estado.mjs <change>` ya da la spec INTACTO, no relances al arquitecto (reescribiría una spec aprobada): sigue directamente con .claude/commands/construir.md.
 
 ### Paso 1: Arquitecto
 - Subagente arquitecto en primer plano, con change=<change> y modo=<normal|cambio>.
