@@ -24,6 +24,7 @@ Change: $ARGUMENTS. La petición la escribe esta sesión (no un subagente): solo
 - Si el change usa un LLM, rellena "Comportamiento del LLM" con lo que es un buen resultado y lo que nunca debe hacer (incluida la inyección de prompt).
 - Permisos y datos: el nivel mínimo que hace falta (D-001) y qué datos personales toca.
 - Plataformas (D-006): nada exclusivo de un sistema.
+- Quita la sección "Modifica" salvo que el change cambie requisitos que ya están en openspec/specs/: si la dejas, /spec trabaja en modo cambio.
 - Si para escribirla hace falta una decisión que no está en decisiones.md ni en SPEC.md, no la tomes: termina con "AUTOPILOTO: PARADO falta decidir <qué>".
 
 ### Paso 3: Commit
