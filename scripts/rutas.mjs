@@ -1,4 +1,13 @@
 // Rutas y stack del sistema de agentes. Es el único sitio donde se cambian.
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// Modo autónomo: el agente aprobador ocupa las puertas de Izan. Se enciende creando .claude/autonomo
+// a mano (touch) y se apaga borrándolo. Ningún agente puede crearlo: lo impide la guardia.
+export const FICHERO_AUTONOMO = '.claude/autonomo';
+export const modoAutonomo = () =>
+  existsSync(resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd(), FICHERO_AUTONOMO));
+
 export const RUTAS = {
   peticiones: 'docs/peticiones',
   trabajo: 'docs/trabajo',

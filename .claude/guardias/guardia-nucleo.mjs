@@ -17,7 +17,7 @@ import {
   rutaTests,
   sha256,
 } from '../../scripts/lib.mjs';
-import { RUTAS } from '../../scripts/rutas.mjs';
+import { FICHERO_AUTONOMO, RUTAS } from '../../scripts/rutas.mjs';
 import { buscarSlop, exenta } from '../../scripts/slop.mjs';
 
 class Bloqueo extends Error {}
@@ -34,6 +34,8 @@ const NADIE = [
   '.claude/settings',
   `${RUTAS.specs}/`,
   `${RUTAS.trabajo}/qa-`,
+  `${RUTAS.trabajo}/aprobacion-`,
+  FICHERO_AUTONOMO,
 ];
 const SUBAGENTES = ['.claude/', 'docs/memoria/', `${RUTAS.peticiones}/`];
 const CODIGO = [`${RUTAS.codigo}/`];
@@ -47,7 +49,12 @@ const POR_ROL = {
   arquitecto: [...CODIGO, ...TESTS],
   'autor-tests': [...CODIGO, ...OPENSPEC],
   programador: [...TESTS, ...OPENSPEC],
+  aprobador: [...CODIGO, ...TESTS, ...OPENSPEC],
 };
+
+// El aprobador (modo autónomo) solo puede sellar specs con este comando exacto; el script comprueba el resto.
+const RE_APROBAR_AGENTE = /^node\s+scripts\/aprobar-agente\.mjs\s+openspec\/changes\/[a-z0-9][a-z0-9-]*\/?\s+docs\/trabajo\/aprobacion-[a-z0-9][a-z0-9-]*-spec\.md$/;
+const rutaAprobacion = (rama, puerta) => `${RUTAS.trabajo}/aprobacion-${rama}-${puerta}.md`;
 
 // Con `padres` (Bash) también cuenta una ruta que contiene a la prohibida (rm -rf apps).
 function coincide(p, pref, padres) {
@@ -399,9 +406,10 @@ function decidir(entrada, rol) {
   if (tool === 'Bash') {
     const cmd = ti.command;
     if (typeof cmd !== 'string' || !cmd.trim()) bloquear('Bash sin comando');
+    if (rol === 'aprobador' && RE_APROBAR_AGENTE.test(cmd.trim())) return;
     prohibidosGlobales(cmd);
     if (RE_MENSAJE.test(cmd)) sinSlop(cmd, 'el mensaje del commit o de la PR');
-    if (rol === 'revisor') bashRevisor(cmd.trim());
+    if (rol === 'revisor' || rol === 'aprobador') bashRevisor(cmd.trim());
     bashMuta(rol, cmd);
     return;
   }
@@ -417,6 +425,13 @@ function decidir(entrada, rol) {
     if (tool !== 'Write' || !rama || p !== rutaQA(rama))
       bloquear(`el revisor solo puede usar Write sobre ${rama ? rutaQA(rama) : 'su informe de QA'}`);
     notariaQA(entrada, rama);
+    return;
+  }
+  if (rol === 'aprobador') {
+    const rama = ramaActual();
+    const validas = rama ? [rutaAprobacion(rama, 'spec'), rutaAprobacion(rama, 'final')] : [];
+    if (tool !== 'Write' || !validas.includes(p))
+      bloquear(`el aprobador solo puede usar Write sobre ${validas.join(' o ') || 'su informe de aprobación'}`);
     return;
   }
   evaluarRuta(rol, p);
