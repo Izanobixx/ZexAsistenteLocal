@@ -46,7 +46,7 @@ const pct = (n) => Math.round((n / BUDGET) * 100);
 
 function bar(p) {
   const w = 10, f = Math.min(w, Math.round((p / 100) * w));
-  return '█'.repeat(f) + '░'.repeat(w - f);
+  return '[' + '#'.repeat(f) + '-'.repeat(w - f) + ']';
 }
 
 const mode = process.argv[2] || 'statusline';
@@ -65,8 +65,8 @@ if (mode === 'statusline') {
   }
   const t = total(l);
   const p = pct(t);
-  const flag = p >= 90 ? '🔴' : p >= 70 ? '🟠' : '🟢';
-  process.stdout.write(`${flag} ${model} · sesión ${usd(cost)} · total ${usd(t)}/${BUDGET} $ (equiv. API) ${bar(p)} ${p}%`);
+  const nivel = p >= 90 ? 'CRITICO' : p >= 70 ? 'ALTO' : 'OK';
+  process.stdout.write(`${model} | sesión ${usd(cost)} | total ${usd(t)} de ${BUDGET} $ (equiv. API) ${bar(p)} ${p}% ${nivel}`);
   process.exit(0);
 }
 
@@ -104,7 +104,7 @@ if (mode === 'report') {
   process.stdout.write([
     `## Coste de Claude Code en esta máquina (equivalente API)`,
     ``,
-    `Total: **${usd(t)}** de ${BUDGET} $ (${pct(t)}%) · ${rows.length} sesiones`,
+    `Total: ${usd(t)} de ${BUDGET} $ (${pct(t)}%), ${rows.length} sesiones`,
     ``,
     `| Última actualización | Modelo | Sesión | Coste |`,
     `|---|---|---|---|`,
