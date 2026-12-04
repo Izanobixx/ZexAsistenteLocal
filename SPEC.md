@@ -9,7 +9,7 @@ Un estudiante pierde tiempo y contexto saltando entre correo, la web de la unive
 Zex es un secretario personal que vive en tu escritorio. Sabe en qué estás trabajando, qué tienes pendiente y qué te han escrito, y cada vez que abres el ordenador te prepara un plan de qué hacer. Es una ventana flotante semitransparente que no molesta y que invocas con un hotkey para preguntarle cosas.
 
 ## Usuarios
-- Nosotros dos, estudiantes de la UPV. Uno usa Omarchy (Arch con Hyprland) y tiene que funcionarle ahí, pero nada puede depender de Omarchy.
+- Izan, estudiante de la UPV, que usa Omarchy (Arch con Hyprland). Tiene que funcionarle ahí, pero nada puede depender de Omarchy.
 - Plataformas: cualquier Linux (Wayland y X11) y Windows 10/11 (D-006). macOS no se prueba, aunque no se rompe a propósito.
 - Otros estudiantes: fuera del alcance por ahora (sin multiusuario ni despliegue).
 
@@ -64,4 +64,4 @@ Conectores (iCal, IMAP) que alimentan un almacén local (SQLite), un núcleo (pl
 - Nada de rutas, comandos ni servicios de un solo sistema dentro del núcleo: lo que dependa de la plataforma (rutas de config, arranque al iniciar sesión, hotkey, ventana del overlay) va detrás de una interfaz con implementación para Linux y Windows (D-006).
 
 ## Métricas de éxito
-TODO: decidir entre los dos. Ideas: minutos desde que abres el ordenador hasta que empiezas a trabajar, entregas sin sorpresas, % de borradores usados sin editar.
+TODO: decidir. Ideas: minutos desde que abres el ordenador hasta que empiezas a trabajar, entregas sin sorpresas, % de borradores usados sin editar.

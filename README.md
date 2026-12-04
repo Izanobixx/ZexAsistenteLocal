@@ -6,7 +6,7 @@ Zex es un asistente de IA (local o nube) para la productividad de estudiantes: c
 Spec-driven development ligero con un sistema de agentes de Claude Code (ver [CLAUDE.md](CLAUDE.md)).
 
 1. Escribe la petición: copia `docs/peticiones/_plantilla.md` a `docs/peticiones/<change>.md`.
-2. `/spec <change>`, revisas la spec y la otra persona la sella:
+2. `/spec <change>`, revisas la spec y la sellas:
    ```bash
    node scripts/aprobar.mjs openspec/changes/<change>
    ```

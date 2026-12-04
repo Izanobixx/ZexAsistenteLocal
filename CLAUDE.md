@@ -15,7 +15,7 @@ Estado en cualquier momento: `node scripts/estado.mjs`. Rutas y stack: scripts/r
 
 ## Reglas duras
 - La spec manda: primero spec sellada, después pruebas selladas y después código. El código no cambia ni pruebas ni spec.
-- Solo una persona aprueba, en su terminal: `node scripts/aprobar.mjs <ruta>`. Ningún agente sella ni se salta una puerta. Mejor si sella quien no lanzó el flujo.
+- Solo Izan aprueba, en su terminal: `node scripts/aprobar.mjs <ruta>`. Ningún agente sella ni se salta una puerta. Antes de sellar, revisar en frío lo que se sella: el revisor independiente es el agente revisor, no una segunda persona.
 - Una rama por change, con el nombre del change. Nadie hace push a main.
 - Los agentes se pasan rutas, nunca contenido. Si una guardia bloquea, no se busca otro camino.
 - Las decisiones con (PROPUESTA) no están decididas.
