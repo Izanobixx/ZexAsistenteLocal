@@ -18,15 +18,15 @@ Una épica agrupa peticiones; cada petición es un change (1-3 días). El estado
 
 | Épica | Qué aporta | Peticiones previstas | Fase |
 |---|---|---|---|
-| E1 Núcleo | Configuración, almacén local, interfaz LLM híbrida y CLI `zex` | `nucleo-config-cli`, `nucleo-robustez`, `nucleo-llm-hibrido` | MVP |
 | E2 Universidad | Próximas entregas de PoliformaT | `uni-entregas-ical` | MVP |
+| E1 Núcleo | Configuración, almacén local, interfaz LLM híbrida y CLI `zex` | `nucleo-config-cli`, `nucleo-robustez`, `nucleo-llm-hibrido` | MVP |
 | E3 Correo | Resumen de no leídos y borradores de respuesta | `correo-resumen`, `correo-borradores` | MVP |
 | E4 Planificador | Con qué ponerse hoy y schedule al empezar el día | `plan-hoy`, `briefing-inicio` | MVP |
 | E5 Overlay | Ventana flotante semitransparente con hotkey y chat | `overlay-ventana`, `overlay-chat` | v2 |
 | E6 Contexto de actividad | Saber en qué estás trabajando (ventana activa, proyectos y ficheros recientes) | por definir | v2 |
 | E7 Automatizaciones | Tareas repetitivas con permiso explícito | por definir | v3 |
 
-Orden del MVP: E1, E2, E3 y E4. Cada épica deja algo usable: tras E2, `zex entregas` ya sirve.
+Orden del MVP (el autopiloto sigue el orden de la tabla): la base de E1 (config y robustez), E2 antes que el LLM porque no lo necesita y deja algo usable cuanto antes (`zex entregas`), después el LLM de E1, E3 y E4.
 
 ## MVP
 Todo desde la CLI (`zex hoy`, `zex entregas`, `zex correo`):
