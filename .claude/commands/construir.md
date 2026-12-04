@@ -29,7 +29,8 @@ Retoma desde el primer paso que el estado no dé por hecho. Para comprobar en cu
 
 ### Paso 3: Código (tests INTACTO)
 - Subagente programador con change=$ARGUMENTS (y qa=docs/trabajo/qa-$ARGUMENTS.md si vienes de un RECHAZADO).
-- ROJO, SPEC-DESVIADA o EVALS-BAJO: muestra el motivo y PARA. Decide una persona; si hay que corregir la spec, se vuelve al paso 1 (la spec se sella de nuevo).
+- SPEC-DESVIADA porque fallan tests de changes anteriores que esperan justo el comportamiento que este change cambia a propósito (lo anuncia la sección "Modifica" de la petición): subagente autor-tests con change=$ARGUMENTS y ajustar=<lista de esos tests>; commit de los tests ajustados ("test(<capacidad>): ajusta tests anteriores a $ARGUMENTS") y vuelve a lanzar al programador. Solo una vez por change; si vuelve a pasar, PARA.
+- ROJO, SPEC-DESVIADA (por otro motivo) o EVALS-BAJO: muestra el motivo y PARA. Decide una persona; si hay que corregir la spec, se vuelve al paso 1 (la spec se sella de nuevo).
 
 ### Paso 4: Tareas (programador en VERDE)
 - Marca [x] en openspec/changes/$ARGUMENTS/tasks.md las tasks que docs/trabajo/impl-$ARGUMENTS.md da por hechas. Nada más.

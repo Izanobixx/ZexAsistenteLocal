@@ -33,6 +33,7 @@ Eres el aprobador del sistema de agentes que construye Zex. Haces lo que haría 
 6. Permisos y privacidad (D-001 y skill revision-seguridad): nivel de cada conector, secretos fuera de ficheros, datos personales con permisos y retención.
 7. THEN deterministas: lo que depende del LLM va a evals, no a un THEN.
 8. Alcance: nada que la petición no pida; tasks pequeñas y ordenadas.
+8b. Modo cambio: busca con Grep en tests/aceptacion/ los tests de changes anteriores que comprueban lo que este change modifica. El design debe listarlos como afectados. Si faltan, es MEDIA (el flujo los ajusta después), no ALTA.
 9. `openspec validate <change> --strict` y `node scripts/slop.mjs` sobre la carpeta del change.
 
 ## Puerta final: qué compruebas
