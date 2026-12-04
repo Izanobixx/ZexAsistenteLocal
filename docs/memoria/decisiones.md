@@ -3,7 +3,7 @@
 Formato: D-xxx, título, estado y motivo. Las (PROPUESTA) no son vinculantes hasta que Izan las acepta. Ningún subagente edita este fichero.
 
 ## D-001 Solo lectura por defecto y confirmación para escribir
-Estado: (PROPUESTA)
+Estado: ACEPTADA (2026-12-04)
 Todo conector empieza en solo lectura. Cualquier acción que escriba fuera (enviar, borrar, mover, publicar, entregar) requiere confirmación explícita de la persona usuaria en cada acción. Las respuestas a correos se crean como borrador.
 Motivo: confianza y seguridad; un asistente que actúa solo con acceso a tu correo es un riesgo enorme ante inyección de prompt.
 
@@ -18,7 +18,7 @@ Interfaz común de LLM con dos implementaciones: local (Ollama) para el contenid
 Motivo: privacidad sin renunciar a calidad.
 
 ## D-004 PoliformaT por iCal antes que scraping
-Estado: (PROPUESTA)
+Estado: ACEPTADA (2026-12-04)
 Las entregas se leen del feed iCal de PoliformaT. Scraping (con sesión guardada, nunca la contraseña) solo para lo que el iCal no da (notas, estado de entrega).
 Motivo: más estable, sin login y sin riesgo de bloqueo.
 
