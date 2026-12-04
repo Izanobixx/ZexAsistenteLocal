@@ -1,4 +1,4 @@
-# Asistente de productividad
+# Zex · asistente de productividad
 
 Asistente de IA (local o nube) que ayuda con la productividad: resume correos y propone respuestas, conoce las entregas de la universidad y propone con qué ponerse, y automatiza tareas según los permisos que le des. El producto está definido en SPEC.md.
 
