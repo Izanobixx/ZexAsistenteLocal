@@ -3,8 +3,16 @@ from pathlib import Path
 
 from zex.nucleo.permisos import aplicar_permisos
 
+MIGRACIONES = {
+    2: (
+        "CREATE TABLE entregas "
+        "(uid TEXT, inicio TEXT, dia_completo INTEGER, asignatura TEXT, titulo TEXT)",
+        "CREATE TABLE estado (clave TEXT PRIMARY KEY, valor TEXT)",
+    ),
+}
 
-def abrir_almacen(ruta_db, plataforma: str) -> sqlite3.Connection:
+
+def abrir_almacen(ruta_db, plataforma: str, version: int = 1) -> sqlite3.Connection:
     ruta = Path(ruta_db)
     nuevo = not ruta.exists()
     ruta.parent.mkdir(parents=True, exist_ok=True)
@@ -16,4 +24,13 @@ def abrir_almacen(ruta_db, plataforma: str) -> sqlite3.Connection:
     con.commit()
     if nuevo:
         aplicar_permisos(ruta, 0o600, plataforma)
+    actual = con.execute("SELECT MAX(version) FROM schema_version").fetchone()[0]
+    if actual < version:
+        con.execute("BEGIN")
+        with con:
+            for v in range(actual + 1, version + 1):
+                for sql in MIGRACIONES[v]:
+                    con.execute(sql)
+            con.execute("DELETE FROM schema_version")
+            con.execute("INSERT INTO schema_version (version) VALUES (?)", (version,))
     return con
