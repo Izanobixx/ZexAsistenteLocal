@@ -1,0 +1,8 @@
+{
+  "ruta": "openspec/changes/nucleo-llm-hibrido",
+  "sha256": "f9bbaff031c62bffc2fa38581a410780e6b84a3ae418d7ed427ed65f6cb14c40",
+  "tipo": "agente",
+  "por": "Izan Pinto Fortea",
+  "fecha": "2026-12-04T23:40:45.436Z",
+  "nota": "aprobador; informe docs/trabajo/aprobacion-nucleo-llm-hibrido-spec.md a5b165bc3b56"
+}
