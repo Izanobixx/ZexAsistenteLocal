@@ -6,7 +6,7 @@ model: sonnet
 effort: high
 maxTurns: 25
 omitClaudeMd: true
-skills: [spec-asistente]
+skills: [spec-asistente, sin-slop]
 ---
 
 ## Misión

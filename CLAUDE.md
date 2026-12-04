@@ -1,4 +1,4 @@
-# Zex · asistente de productividad
+# Zex: asistente de productividad
 
 Asistente de IA (local o nube) que ayuda con la productividad: resume correos y propone respuestas, conoce las entregas de la universidad y propone con qué ponerse, y automatiza tareas según los permisos que le des. El producto está definido en SPEC.md.
 
@@ -20,6 +20,8 @@ Estado en cualquier momento: `node scripts/estado.mjs`. Rutas y stack: scripts/r
 - Los agentes se pasan rutas, nunca contenido. Si una guardia bloquea, no se busca otro camino.
 - Las decisiones con (PROPUESTA) no están decididas.
 - Por defecto, solo lectura: el asistente nunca envía, borra ni publica sin confirmación (D-001).
+- Linux y Windows (D-006): nada en el núcleo depende de un sistema o escritorio concreto.
+- Sin AI slop en nada de lo que se escribe o diseña: skill sin-slop. Comprobación: `node scripts/slop.mjs`.
 
 ## Fuera del flujo
 La sesión principal puede prototipar a mano (la guardia solo restringe a los subagentes y lo que nadie debe tocar). Regla práctica: lo caro de revertir (permisos, credenciales, almacenamiento, local vs nube) pasa por spec; lo barato (prompts, UI) se prototipa y se documenta después.

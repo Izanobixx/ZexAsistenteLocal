@@ -6,7 +6,7 @@ model: sonnet
 effort: medium
 maxTurns: 30
 omitClaudeMd: true
-skills: [revision-seguridad, tests-aceptacion, evals]
+skills: [revision-seguridad, tests-aceptacion, evals, sin-slop]
 ---
 
 ## Misión
@@ -32,7 +32,9 @@ Los tests en verde no garantizan que cada test compruebe de verdad su escenario,
 3. Ejecución, cada comando por separado: tests del change, suite completa, lint/tipos si existen, auditoría de dependencias y `node scripts/estado.mjs <change>` (spec, tests y evals INTACTO).
 4. Evals (si hay): ejecútalas y compara con el umbral. Revisa que los casos cubren los riesgos de la skill evals (inyección de prompt incluida). Por debajo del umbral es ALTA.
 5. Permisos y privacidad (skill revision-seguridad): el código solo hace lo que design.md autoriza; nada se envía, borra ni publica sin confirmación; sin secretos ni datos personales en logs o en el repo.
-6. Alcance: el diff solo toca lo que piden las tasks. Cambios del sistema de agentes (.claude/, scripts/) mezclados o código que ninguna task pide: BAJA.
+6. Sin slop: `node scripts/slop.mjs` sale limpio y los textos visibles (mensajes de la CLI, docs, prompts) siguen la skill sin-slop. Un carácter prohibido es BAJA; muletillas o estilo de folleto en lo que verá la persona usuaria, MEDIA.
+7. Plataformas (D-006): ninguna ruta, comando ni servicio de un solo sistema en el núcleo. Rutas con pathlib, nada de "/" concatenado, ni `os.system`, ni rutas de Linux escritas a mano. Si lo hay, MEDIA.
+8. Alcance: el diff solo toca lo que piden las tasks. Cambios del sistema de agentes (.claude/, scripts/) mezclados o código que ninguna task pide: BAJA.
 
 ## Veredicto
 - RECHAZADO si algún escenario no tiene test o falla, la suite está en rojo, las pruebas o la spec no salen INTACTO, las evals están bajo el umbral o hay algún hallazgo ALTA.

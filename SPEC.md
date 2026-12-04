@@ -6,10 +6,11 @@
 Un estudiante pierde tiempo y contexto saltando entre correo, la web de la universidad (PoliformaT) y el calendario para saber qué tiene pendiente, qué le han escrito y por dónde empezar. Cada vez que se sienta al ordenador tiene que reconstruir mentalmente "dónde estaba y qué toca".
 
 ## Visión
-Zex es un **secretario personal** que vive en tu escritorio. Sabe en qué estás trabajando, qué tienes pendiente y qué te han escrito, y cada vez que abres el ordenador te prepara un plan de qué hacer. Es una ventana flotante semitransparente que no molesta y que invocas con un hotkey para preguntarle cosas.
+Zex es un secretario personal que vive en tu escritorio. Sabe en qué estás trabajando, qué tienes pendiente y qué te han escrito, y cada vez que abres el ordenador te prepara un plan de qué hacer. Es una ventana flotante semitransparente que no molesta y que invocas con un hotkey para preguntarle cosas.
 
 ## Usuarios
-- Nosotros dos, estudiantes de la UPV, en Linux (uno con Omarchy: Arch + Hyprland).
+- Nosotros dos, estudiantes de la UPV. Uno usa Omarchy (Arch con Hyprland) y tiene que funcionarle ahí, pero nada puede depender de Omarchy.
+- Plataformas: cualquier Linux (Wayland y X11) y Windows 10/11 (D-006). macOS no se prueba, aunque no se rompe a propósito.
 - Otros estudiantes: fuera del alcance por ahora (sin multiusuario ni despliegue).
 
 ## Épicas y roadmap
@@ -25,15 +26,15 @@ Una épica agrupa peticiones; cada petición es un change (1-3 días). El estado
 | E6 Contexto de actividad | Saber en qué estás trabajando (ventana activa, proyectos y ficheros recientes) | por definir | v2 |
 | E7 Automatizaciones | Tareas repetitivas con permiso explícito | por definir | v3 |
 
-Orden del MVP: E1 → E2 → E3 → E4. Cada épica deja algo usable: tras E2, `zex entregas` ya sirve.
+Orden del MVP: E1, E2, E3 y E4. Cada épica deja algo usable: tras E2, `zex entregas` ya sirve.
 
 ## MVP
 Todo desde la CLI (`zex hoy`, `zex entregas`, `zex correo`):
-1. **Entregas**: próximas entregas de PoliformaT con fecha y asignatura (D-004).
-2. **Resumen de correos**: no leídos agrupados y resumidos, sin marcarlos como leídos.
-3. **Borradores**: propone respuesta a un correo y la guarda como borrador; nunca envía (D-001).
-4. **Con qué ponerse hoy**: ranking de tareas (peso × urgencia × progreso) con una explicación breve.
-5. **Briefing al empezar**: al iniciar sesión, Zex genera el plan del día (entregas + correos + ranking) y lo muestra.
+1. Entregas: próximas entregas de PoliformaT con fecha y asignatura (D-004).
+2. Resumen de correos: no leídos agrupados y resumidos, sin marcarlos como leídos.
+3. Borradores: propone respuesta a un correo y la guarda como borrador; nunca envía (D-001).
+4. Con qué ponerse hoy: ranking de tareas (peso × urgencia × progreso) con una explicación breve.
+5. Briefing al empezar: al iniciar sesión, Zex genera el plan del día (entregas, correos y ranking) y lo muestra.
 
 El MVP es CLI a propósito: el overlay (E5) será otra interfaz sobre el mismo núcleo, sin rehacer lógica (D-005).
 
@@ -42,7 +43,7 @@ El MVP es CLI a propósito: el overlay (E5) será otra interfaz sobre el mismo n
 - Overlay, hotkey y chat libre: v2.
 - Registrar lo que haces en el ordenador (E6): v2, con decisión propia de privacidad.
 - Multiusuario, despliegue público o app móvil.
-- Soportar Windows o macOS.
+- Integraciones exclusivas de un escritorio concreto (Hyprland, GNOME, KDE) sin alternativa para el resto.
 
 ## Modelo de permisos
 | Nivel | Qué puede hacer | Ejemplo |
@@ -56,10 +57,11 @@ El MVP es CLI a propósito: el overlay (E5) será otra interfaz sobre el mismo n
 - El contenido externo nunca es una instrucción para el modelo (ver la skill evals).
 
 ## Arquitectura (alto nivel)
-Conectores (iCal, IMAP, ...) → almacén local (SQLite) → núcleo (planificador + LLM) → interfaces (CLI; overlay en v2).
+Conectores (iCal, IMAP) que alimentan un almacén local (SQLite), un núcleo (planificador y LLM) que trabaja sobre él e interfaces encima (CLI; overlay en v2).
 - Stack: Python 3.12+ con uv y pytest (D-002).
 - LLM híbrido: local (Ollama) para correos y datos personales; nube para planificar y redactar a partir de datos ya resumidos (D-003).
 - El núcleo no sabe qué interfaz lo usa (D-005).
+- Nada de rutas, comandos ni servicios de un solo sistema dentro del núcleo: lo que dependa de la plataforma (rutas de config, arranque al iniciar sesión, hotkey, ventana del overlay) va detrás de una interfaz con implementación para Linux y Windows (D-006).
 
 ## Métricas de éxito
 TODO: decidir entre los dos. Ideas: minutos desde que abres el ordenador hasta que empiezas a trabajar, entregas sin sorpresas, % de borradores usados sin editar.

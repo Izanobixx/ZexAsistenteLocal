@@ -20,13 +20,13 @@ description: Cómo escribir un change de OpenSpec en este proyecto (delta de spe
 - Capacidades orientativas: correo, uni (PoliformaT), calendario, planificador, automatizaciones, nucleo (configuración, permisos, almacén, LLM).
 
 ## design.md (40 líneas como máximo, en viñetas)
-- **Interfaz**: funciones, comandos de CLI o endpoints que se crean, con entradas y salidas.
-- **Permisos y datos**: qué conectores usa, con qué permiso (lectura / borrador / escritura), qué datos personales toca, dónde se guardan y cuánto tiempo. Escritura solo si la petición lo pide y siempre con confirmación (D-001).
-- **Orden de validación**: qué se comprueba primero cuando fallan varias cosas.
-- **Uso de LLM**: "no", o "sí" con qué tarea hace el modelo, qué entra en el prompt, qué se considera éxito y el umbral de evals (por defecto 0.8).
-- **Arnés de test**: cómo sustituyen los tests los conectores y el LLM (dobles, fixtures en tests/fixtures/). Nada de red real. Si hace falta ampliar el arnés, va como task.
-- **Decisiones**: D-xxx aplicadas.
-- **Fuera de alcance**.
+- Interfaz: funciones, comandos de CLI o endpoints que se crean, con entradas y salidas.
+- Permisos y datos: qué conectores usa, con qué permiso (lectura / borrador / escritura), qué datos personales toca, dónde se guardan y cuánto tiempo. Escritura solo si la petición lo pide y siempre con confirmación (D-001).
+- Orden de validación: qué se comprueba primero cuando fallan varias cosas.
+- Uso de LLM: "no", o "sí" con qué tarea hace el modelo, qué entra en el prompt, qué se considera éxito y el umbral de evals (por defecto 0.8).
+- Arnés de test: cómo sustituyen los tests los conectores y el LLM (dobles, fixtures en tests/fixtures/). Nada de red real. Si hace falta ampliar el arnés, va como task.
+- Decisiones: D-xxx aplicadas.
+- Fuera de alcance.
 
 ## tasks.md
     ## 1. Núcleo

@@ -1,16 +1,16 @@
 # ZexAsistenteLocal
 
-**Zex** es un asistente de IA (local o nube) para la productividad de estudiantes: correo, entregas de la universidad, planificación y automatizaciones. Ver [SPEC.md](SPEC.md).
+Zex es un asistente de IA (local o nube) para la productividad de estudiantes: correo, entregas de la universidad, planificación y automatizaciones. Ver [SPEC.md](SPEC.md).
 
 ## Cómo se trabaja
 Spec-driven development ligero con un sistema de agentes de Claude Code (ver [CLAUDE.md](CLAUDE.md)).
 
 1. Escribe la petición: copia `docs/peticiones/_plantilla.md` a `docs/peticiones/<change>.md`.
-2. `/spec <change>` → revisa la spec → la otra persona la sella:
+2. `/spec <change>`, revisas la spec y la otra persona la sella:
    ```bash
    node scripts/aprobar.mjs openspec/changes/<change>
    ```
-3. `/construir <change>` → tests y evals sellados, código, revisión independiente → PR.
+3. `/construir <change>`: tests y evals sellados, código, revisión independiente y PR.
 4. Para modificar algo ya construido: `/cambio <change>`.
 
 Estado: `node scripts/estado.mjs`. Coste (equivalente API): `node .claude/hooks/budget.js report`.
