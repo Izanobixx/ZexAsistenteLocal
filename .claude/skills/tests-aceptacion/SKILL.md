@@ -7,7 +7,7 @@ user-invocable: false
 # Tests de aceptación
 
 ## Reglas que no se negocian
-- Un test por escenario, con el título idéntico al "#### Scenario:" de la spec. En pytest, el título es la primera línea del docstring de test_caN; en vitest, el nombre del it. Nunca cambies, borres ni añadas tests.
+- Un test por escenario, con el título idéntico al "#### Scenario:" de la spec. En pytest, el título es la primera línea del docstring de test_caN (test_caN_b si dos escenarios comparten número); en vitest, el nombre del it. Nunca cambies, borres ni añadas tests.
 - Oráculo independiente: valores literales de la spec. No importes constantes de configuración de src/.
 - El programador solo ve la salida del test que falla: compara campos concretos (`assert r.entradas == 3`), nunca `assert r` sobre un objeto entero.
 - Comprueba el THEN completo, incluidos los efectos que NO deben ocurrir (el correo sigue sin leer, no se envió nada).

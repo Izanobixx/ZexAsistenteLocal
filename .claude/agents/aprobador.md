@@ -25,7 +25,7 @@ Eres el aprobador del sistema de agentes que construye Zex. Haces lo que haría 
 
 ## Puerta spec: qué compruebas
 0. La petición: cubre la parte de su épica en SPEC.md, no se sale de los non-goals, no toma decisiones que no estén en decisiones.md y sus criterios son comprobables. En modo autónomo la escribe una sesión de Claude, no Izan: revísala con la misma desconfianza que la spec.
-1. Cobertura: cada criterio de la petición tiene su Scenario y no sobra ninguno.
+1. Cobertura: cada criterio de la petición tiene su Scenario y no sobra ninguno. En modo cambio, los escenarios copiados tal cual de openspec/specs/ no cuentan ni como cobertura ni como sobrantes, y no son un problema aunque repitan un [CAn] (D-007).
 2. Todo lo que promete un Requirement aparece en el THEN de algún escenario. Lo que no está en un THEN no se convierte en test: es una promesa sin comprobar.
 3. Coherencia interna: requisitos, orden de validación y design no se contradicen (por ejemplo, un requisito que dice "siempre" y un orden de validación que lo corta).
 4. Orden del flujo: el autor-tests escribe los tests ANTES que el código. Nada de lo que los tests necesitan (fixtures, dobles, datos) puede ser una task del programador, salvo que el design lo describa como supuesto de arnés.

@@ -22,14 +22,28 @@ if (sello !== 'INTACTO') {
 }
 
 const RE_ETIQUETA = /^\[CA\d+\]/;
+const escenarios = (carpeta) => {
+  const t = [];
+  for (const f of ficheros(carpeta).filter((f) => /(^|\/)spec\.md$/.test(f)))
+    for (const l of leer(f).split(/\r?\n/)) {
+      const m = /^####\s+Scenario:\s*(.+?)\s*$/.exec(l);
+      if (m && RE_ETIQUETA.test(m[1])) t.push(m[1]);
+    }
+  return t;
+};
+
+// En modo cambio, OpenSpec obliga a copiar en un MODIFIED los escenarios antiguos con su título exacto.
+// Esos ya tienen test en el change que los creó: solo se generan tests para los escenarios nuevos o
+// modificados (los que no están tal cual en openspec/specs/). Ver D-007.
+const archivados = new Set(escenarios(RUTAS.specs));
 const titulos = [];
-for (const f of ficheros(`${dir}/specs`).filter((f) => /(^|\/)spec\.md$/.test(f)))
-  for (const l of leer(f).split(/\r?\n/)) {
-    const m = /^####\s+Scenario:\s*(.+?)\s*$/.exec(l);
-    if (m && RE_ETIQUETA.test(m[1]) && !titulos.includes(m[1])) titulos.push(m[1]);
-  }
+const copiados = [];
+for (const t of escenarios(`${dir}/specs`)) {
+  if (archivados.has(t)) copiados.push(t);
+  else if (!titulos.includes(t)) titulos.push(t);
+}
 if (!titulos.length) {
-  console.error(`no hay escenarios con etiqueta [CAn] en ${dir}/specs`);
+  console.error(`no hay escenarios nuevos con etiqueta [CAn] en ${dir}/specs`);
   process.exit(1);
 }
 
@@ -43,13 +57,18 @@ const PENDIENTE = 'PENDIENTE: lo rellena autor-tests';
 const plantillas = {
   python: () => {
     const py = (t) => JSON.stringify(t); // literal válido en Python para texto normal
+    const usados = new Set();
     return [
       `"""Tests de aceptación de ${change}. Un test por escenario; el docstring es el título."""`,
       'import pytest',
       '',
       ...titulos.map((t) => {
-        const n = /^\[CA(\d+)\]/.exec(t)[1];
-        return `\ndef test_ca${n}():\n    ${py(t)}\n    pytest.fail(${py(PENDIENTE)})\n`;
+        // Nombre único aunque dos escenarios compartan número: test_ca4, test_ca4_b...
+        const base = `test_ca${/^\[CA(\d+)\]/.exec(t)[1]}`;
+        let nombre = base;
+        for (let k = 0; usados.has(nombre); k++) nombre = `${base}_${String.fromCharCode(98 + k)}`;
+        usados.add(nombre);
+        return `\ndef ${nombre}():\n    ${py(t)}\n    pytest.fail(${py(PENDIENTE)})\n`;
       }),
     ].join('\n');
   },
@@ -69,3 +88,4 @@ const plantillas = {
 mkdirSync(dirname(abs(destino)), { recursive: true });
 writeFileSync(abs(destino), plantillas[STACK]());
 console.log(`${titulos.length} esqueletos en ${destino}`);
+if (copiados.length) console.log(`${copiados.length} escenarios copiados sin cambios de openspec/specs/: sin test nuevo (ya lo tienen)`);
