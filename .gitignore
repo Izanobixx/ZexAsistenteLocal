@@ -23,3 +23,6 @@ data/
 .claude/settings.local.json
 .claude/scratchpad/
 .claude/.estado/
+
+# Modo autónomo: lo enciende cada persona en su máquina
+.claude/autonomo

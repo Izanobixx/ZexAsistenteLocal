@@ -2,11 +2,17 @@
 // Estado de cada change: petición, spec, tests, evals, QA e intentos en rojo.
 // Uso: node scripts/estado.mjs [change]
 import { existsSync, readdirSync } from 'node:fs';
-import { abs, estadoQA, estadoSello, leerJSON, pausados, ramaActual, rutaEvals, rutaTests } from './lib.mjs';
-import { RUTAS, STACK } from './rutas.mjs';
+import { abs, estadoQA, estadoSello, leerJSON, pausados, ramaActual, rutaEvals, rutaSello, rutaTests } from './lib.mjs';
+import { RUTAS, STACK, modoAutonomo } from './rutas.mjs';
 
 const rama = ramaActual();
-console.log(`rama: ${rama || '(sin rama)'} stack: ${STACK}`);
+console.log(`rama: ${rama || '(sin rama)'}, stack: ${STACK}, modo: ${modoAutonomo() ? 'AUTÓNOMO (aprueba el agente aprobador)' : 'manual (aprueba Izan)'}`);
+
+// Quién selló: Izan (humano), el aprobador (agente) o el hook (auto).
+const quien = (ruta) => {
+  const s = leerJSON(rutaSello(ruta), null);
+  return s && s.tipo !== 'humano' ? ` por ${s.tipo}` : '';
+};
 
 const changes = new Set();
 if (existsSync(abs(RUTAS.changes)))
@@ -30,7 +36,7 @@ for (const c of [...changes].sort()) {
   n++;
   const peticion = existsSync(abs(`${RUTAS.peticiones}/${c}.md`)) ? 'SÍ' : 'NO';
   const dir = `${RUTAS.changes}/${c}`;
-  const spec = existsSync(abs(dir)) ? estadoSello(dir) : 'NO_EXISTE';
+  const spec = existsSync(abs(dir)) ? `${estadoSello(dir)}${quien(dir)}` : 'NO_EXISTE';
   const t = rutaTests(c);
   const tests = existsSync(abs(t)) ? estadoSello(t) : 'NO_EXISTE';
   const e = rutaEvals(c);

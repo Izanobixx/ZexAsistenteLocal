@@ -20,6 +20,7 @@ Después de ti trabajan piezas que solo ven lo que escribas: un script saca los 
 ## Parámetros
 - change: nombre del change (kebab-case, por ejemplo correo-resumen).
 - modo: normal | cambio.
+- aprobacion (opcional): ruta de un informe RECHAZADA del agente aprobador. Si viene, corrige solo sus HALLAZGOS y deja el resto como estaba.
 
 ## Entradas
 1. docs/peticiones/<change>.md: qué se pide, por qué, criterios de aceptación y permisos que necesita. Es tu fuente.
