@@ -82,7 +82,8 @@ def test_ca3(tmp_path):
     lineas = [l for l in out.splitlines() if l.strip()]
     assert 'correo.imap_host = "imap.ejemplo.es"' in lineas
     assert "correo.imap_port = 993" in lineas
-    assert 'poliformat.ical_url = "https://ejemplo.es/cal.ics"' in lineas
+    # uni-privacidad-url: las URLs con token se enmascaran en zex config.
+    assert 'poliformat.ical_url = "https://ejemplo.es/****"' in lineas
     assert len(lineas) == 3
 
 
@@ -190,12 +191,13 @@ def test_ca9(tmp_path):
     "[CA9] zex config funciona con una ruta con espacios y acentos"
     home = tmp_path / "José Pérez"
     home.mkdir()
-    _escribir_config(home, '[poliformat]\nical_url = "https://ejemplo.es/ñandú"\n')
+    # uni-privacidad-url: el valor no ASCII va en una clave normal, porque las URLs se enmascaran.
+    _escribir_config(home, '[correo]\nimap_user = "ñandú"\n')
 
     codigo, out, err = _ejecutar(["config"], home)
 
     assert codigo == 0
-    assert 'poliformat.ical_url = "https://ejemplo.es/ñandú"' in out
+    assert 'correo.imap_user = "ñandú"' in out
     assert (home / ".local" / "share" / "zex" / "zex.db").exists()
 
     windows = directorios(
