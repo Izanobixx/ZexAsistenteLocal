@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 from zex import __version__
@@ -13,12 +14,111 @@ from zex.nucleo.config import (
     formatear_config,
 )
 from zex.nucleo.rutas import EntornoIncompleto, directorios
+from zex.uni.descarga import descargar_https, dominio
+from zex.uni.entregas import FEED_INVALIDO, obtener_entregas, proximas
 
 
-def main(argv, entorno, plataforma, home, stdout, stderr) -> int:
+def _dias(texto: str) -> int:
+    try:
+        n = int(texto)
+    except ValueError:
+        n = 0
+    if n < 1:
+        raise argparse.ArgumentTypeError("tiene que ser un entero mayor o igual que 1")
+    return n
+
+
+def _leer_config(ruta_config, stderr):
+    """Devuelve la config o None tras escribir el error (código 2)."""
+    try:
+        return cargar_config(ruta_config)
+    except ConfigInvalida as e:
+        print(f"ERROR: {e.ruta}: línea {e.linea}: {e.mensaje}", file=stderr)
+    except ConfigIlegible as e:
+        print(f"ERROR: {e.ruta}: no se puede leer: {e.motivo}", file=stderr)
+    return None
+
+
+def _url_https(url: str) -> bool:
+    return url.lower().startswith("https://") and bool(dominio(url))
+
+
+def _local(instante: datetime, zona) -> datetime:
+    # astimezone(None) aplica el desfase del sistema en ese instante, no uno fijo.
+    return instante.astimezone(zona)
+
+
+def _entregas(args, dirs, plataforma, stdout, stderr, descargar, ahora, zona) -> int:
+    ruta_config = Path(str(dirs.config)) / "config.toml"
+    if not ruta_config.exists():
+        crear_config_defecto(ruta_config, plataforma)
+    config = _leer_config(ruta_config, stderr)
+    if config is None:
+        return 2
+
+    poliformat = config.get("poliformat")
+    url = poliformat.get("ical_url") if isinstance(poliformat, dict) else None
+    if url is None or (isinstance(url, str) and not url.strip()):
+        print(
+            "ERROR: falta la URL del calendario de PoliformaT. "
+            f"Rellena poliformat.ical_url en {ruta_config}.",
+            file=stderr,
+        )
+        return 2
+    if not isinstance(url, str) or not _url_https(url.strip()):
+        print(
+            "ERROR: poliformat.ical_url tiene que ser una URL https. "
+            f"Corrígela en {ruta_config}.",
+            file=stderr,
+        )
+        return 2
+    url = url.strip()
+
+    con = abrir_almacen(Path(str(dirs.datos)) / "zex.db", plataforma, version=2)
+    try:
+        resultado = obtener_entregas(url, descargar, con, ahora, zona)
+    finally:
+        con.close()
+
+    if resultado.fallo is not None:
+        if resultado.fallo == FEED_INVALIDO:
+            frase = (
+                f"lo descargado de {dominio(url)} no es un calendario iCal válido; "
+                "revisa poliformat.ical_url."
+            )
+        else:
+            frase = f"no se pudo descargar el calendario de {dominio(url)} ({resultado.fallo})."
+        if resultado.ultima_descarga is None:
+            print(f"ERROR: {frase} No hay entregas guardadas.", file=stderr)
+            return 4
+        ultima = _local(resultado.ultima_descarga, zona)
+        print(
+            f"AVISO: {frase} Se muestran las entregas de la última descarga correcta, "
+            f"del {ultima:%Y-%m-%d %H:%M}.",
+            file=stderr,
+        )
+
+    lista = proximas(resultado.entregas, ahora, args.dias, zona)
+    if not lista:
+        print(f"No hay entregas en los próximos {args.dias} días", file=stdout)
+    for e in lista:
+        if e.dia_completo:
+            fecha = f"{e.inicio:%Y-%m-%d}"
+        else:
+            fecha = f"{_local(e.inicio, zona):%Y-%m-%d %H:%M}"
+        print(f"{fecha} | {e.asignatura or '(sin asignatura)'} | {e.titulo}", file=stdout)
+    return 0
+
+
+def main(
+    argv, entorno, plataforma, home, stdout, stderr, *, descargar=None, ahora=None, zona=None
+) -> int:
     parser = argparse.ArgumentParser(prog="zex")
     parser.add_argument("--version", action="store_true")
-    parser.add_argument("comando", nargs="?", choices=["config"])
+    subcomandos = parser.add_subparsers(dest="comando")
+    subcomandos.add_parser("config")
+    p_entregas = subcomandos.add_parser("entregas")
+    p_entregas.add_argument("--dias", type=_dias, default=14)
     args = parser.parse_args(argv)
 
     if args.version:
@@ -34,19 +134,27 @@ def main(argv, entorno, plataforma, home, stdout, stderr) -> int:
         for variable in e.variables:
             print(f"ERROR: falta la variable de entorno {variable}", file=stderr)
         return 3
+
+    if args.comando == "entregas":
+        return _entregas(
+            args,
+            dirs,
+            plataforma,
+            stdout,
+            stderr,
+            descargar or descargar_https,
+            ahora or datetime.now(UTC),
+            zona,
+        )
+
     ruta_config = Path(str(dirs.config)) / "config.toml"
     primera = not ruta_config.exists()
     if primera:
         crear_config_defecto(ruta_config, plataforma)
         print(f"Config creada en {ruta_config}", file=stdout)
     else:
-        try:
-            config = cargar_config(ruta_config)
-        except ConfigInvalida as e:
-            print(f"ERROR: {e.ruta}: línea {e.linea}: {e.mensaje}", file=stderr)
-            return 2
-        except ConfigIlegible as e:
-            print(f"ERROR: {e.ruta}: no se puede leer: {e.motivo}", file=stderr)
+        config = _leer_config(ruta_config, stderr)
+        if config is None:
             return 2
 
     abrir_almacen(Path(str(dirs.datos)) / "zex.db", plataforma).close()
