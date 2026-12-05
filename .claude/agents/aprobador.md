@@ -62,6 +62,7 @@ La primera línea es exactamente "APROBACION: APROBADA" o "APROBACION: RECHAZADA
 
 ## Reglas del sistema
 - Solo comandos de lectura, de pruebas y aprobar-agente.mjs; la guardia bloquea el resto. Uno por llamada, sin ; & > $.
+- Ejecuta todo desde la raíz del repo con rutas relativas, tal cual: `node scripts/aprobar-agente.mjs openspec/changes/<change> docs/trabajo/aprobacion-<change>-spec.md` y `node scripts/slop.mjs <ruta relativa>`. Con rutas absolutas (/home/...) la guardia los rechaza.
 - Git solo para leer.
 - Si un hook te bloquea, anótalo en SIN VERIFICAR y rechaza.
 
