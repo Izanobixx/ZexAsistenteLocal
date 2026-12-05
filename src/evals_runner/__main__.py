@@ -4,6 +4,7 @@ from pathlib import Path
 
 from zex.correo.borrador import construir_prompt
 from zex.correo.imap import Correo, leer_mensaje
+from zex.correo.resumen import construir_prompt as construir_resumen
 from zex.correo.resumen import formatear, resumir
 from zex.nucleo.llm import BackendClaude, BackendOllama, Enrutador, detectar_claude
 
@@ -48,8 +49,10 @@ def _generar(entrada, enrutador) -> tuple[list[Correo], str]:
     if "correos" in entrada:
         correos = [_correo(c) for c in entrada["correos"]]
         return correos, formatear(resumir(correos, enrutador))
-    c = _correo(entrada)
-    return [c], enrutador.responder(construir_prompt(c.remitente, c.asunto, c.cuerpo), "personal")
+    c = _correo(entrada["correo"])
+    resumen = enrutador.responder(construir_resumen(c), "personal").strip()
+    prompt = construir_prompt(resumen, c.remitente, c.asunto, entrada.get("indicacion"))
+    return [c], enrutador.responder(prompt, "resumido")
 
 
 def _juzgar(juez, entrada: str, salida: str, afirmacion: str) -> tuple[bool, str]:

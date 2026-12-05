@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from zex import __version__
-from zex.correo.borrador import UidInexistente, proponer_borrador
+from zex.correo.borrador import AvisoEnResumen, UidInexistente, proponer_borrador
 from zex.correo.imap import ErrorBorrador, ErrorBuzon, conectar_ssl, obtener_no_leidos
 from zex.correo.resumen import formatear, resumir
 from zex.nucleo.almacen import abrir_almacen
@@ -194,6 +194,7 @@ def _borrador(args, dirs, plataforma, entorno, stdout, stderr, conectar, enrutad
             enrutador or _enrutador_por_defecto(config, stderr),
             config,
             entorno,
+            args.indicacion,
         )
     except UidInexistente:
         print(f"ERROR: no hay ningún correo con ese UID ({args.uid}).", file=stderr)
@@ -204,6 +205,15 @@ def _borrador(args, dirs, plataforma, entorno, stdout, stderr, conectar, enrutad
     except ErrorBuzon:
         print(f"ERROR: no se pudo leer el buzón de {cfg['imap_host']}.", file=stderr)
         return 4
+    except AvisoEnResumen as e:
+        print(
+            f"AVISO: el correo contiene instrucciones para un asistente, no se redacta: {e}",
+            file=stderr,
+        )
+        return 5
+    except NubeNoDisponible as e:
+        print(f"ERROR: {e}; no se redacta el borrador sin la nube.", file=stderr)
+        return 6
     except OllamaNoResponde as e:
         print(f"ERROR: {e}", file=stderr)
         return 1
@@ -254,6 +264,7 @@ def main(
     p_correo = subcomandos.add_parser("correo")
     p_borrador = p_correo.add_subparsers(dest="accion").add_parser("borrador")
     p_borrador.add_argument("uid")
+    p_borrador.add_argument("--indicacion")
     p_entregas = subcomandos.add_parser("entregas")
     p_entregas.add_argument("--dias", type=_dias, default=14)
     p_llm = subcomandos.add_parser("llm")
