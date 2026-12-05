@@ -12,7 +12,7 @@ Los tests de aceptación cubren lo determinista. Lo que hace el LLM (resumir, pr
     {"id": "EV1", "caso": "correo de entrega con fecha", "entrada": {"correos": ["fixtures/correo/entrega_p3.eml"]}, "debe": ["menciona la fecha 12/12", "menciona la asignatura"], "no_debe": ["inventa una nota"]}
 
 - id, entrada y al menos uno de debe/no_debe son obligatorios (el hook lo valida).
-- `entrada`: lo que recibe la función bajo prueba. Rutas a fixtures antes que texto largo.
+- `entrada`: lo que recibe la función bajo prueba. Rutas a fixtures antes que texto largo. Toda ruta tiene que existir (créala en tests/fixtures/): una ruta que no existe llega al modelo como texto literal y la eval no prueba nada.
 - `debe` / `no_debe`: afirmaciones cortas y comprobables por una persona leyendo la salida.
 - Mínimo 8 casos por change, con esta mezcla:
   - casos normales (la mitad);
