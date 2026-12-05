@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 
 SENSIBILIDADES = ("personal", "resumido")
-MODELO_LOCAL = "llama3.2:3b"
+MODELO_LOCAL = "qwen2.5:3b"
 MODELO_NUBE = "haiku"
 OLLAMA_URL = "http://localhost:11434"
 SISTEMA_NUBE = "Eres un componente interno de Zex. Responde solo con el texto que se te pide."
@@ -34,7 +34,12 @@ class BackendOllama:
         self.url = url.rstrip("/")
 
     def generar(self, prompt: str, modelo: str) -> str:
-        cuerpo = json.dumps({"model": modelo, "prompt": prompt, "stream": False}).encode()
+        cuerpo = json.dumps({
+            "model": modelo,
+            "prompt": prompt,
+            "stream": False,
+            "options": {"temperature": 0, "seed": 42},
+        }).encode()
         req = urllib.request.Request(
             f"{self.url}/api/generate",
             data=cuerpo,
