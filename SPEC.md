@@ -19,7 +19,7 @@ Una épica agrupa peticiones; cada petición es un change (1-3 días). El estado
 | Épica | Qué aporta | Peticiones previstas | Fase |
 |---|---|---|---|
 | E2 Universidad | Próximas entregas de PoliformaT | `uni-entregas-ical`, `uni-privacidad-url` | MVP |
-| E1 Núcleo | Configuración, almacén local, interfaz LLM híbrida y CLI `zex` | `nucleo-config-cli`, `nucleo-robustez`, `nucleo-llm-hibrido` | MVP |
+| E1 Núcleo | Configuración, almacén local, interfaz LLM híbrida y CLI `zex` | `nucleo-config-cli`, `nucleo-robustez`, `nucleo-llm-hibrido`, `nucleo-modelo-local` | MVP |
 | E3 Correo | Resumen de no leídos y borradores de respuesta | `correo-resumen`, `correo-borradores` | MVP |
 | E4 Planificador | Con qué ponerse hoy y schedule al empezar el día | `plan-hoy`, `briefing-inicio` | MVP |
 | E5 Overlay | Ventana flotante semitransparente con hotkey y chat | `overlay-ventana`, `overlay-chat` | v2 |
