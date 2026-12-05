@@ -1,4 +1,5 @@
 import argparse
+import io
 import os
 import sys
 from datetime import UTC, datetime
@@ -9,6 +10,7 @@ from zex.correo.borrador import AvisoEnResumen, UidInexistente, proponer_borrado
 from zex.correo.imap import ErrorBorrador, ErrorBuzon, conectar_ssl, obtener_no_leidos
 from zex.correo.resumen import formatear, resumir
 from zex.nucleo.almacen import abrir_almacen
+from zex.nucleo.arranque import por_plataforma
 from zex.nucleo.config import (
     ConfigIlegible,
     ConfigInvalida,
@@ -27,6 +29,10 @@ from zex.nucleo.llm import (
     detectar_claude,
 )
 from zex.nucleo.rutas import EntornoIncompleto, directorios
+from zex.planificador.briefing import formatear as formatear_briefing
+from zex.planificador.briefing import generar as generar_briefing
+from zex.planificador.briefing import guardar as guardar_briefing
+from zex.planificador.briefing import leer as leer_briefing
 from zex.planificador.hoy import ranking
 from zex.planificador.valores import guardar_valores, leer_valores
 from zex.uni.descarga import descargar_https, dominio
@@ -61,6 +67,23 @@ def _url_https(url: str) -> bool:
 def _local(instante: datetime, zona) -> datetime:
     # astimezone(None) aplica el desfase del sistema en ese instante, no uno fijo.
     return instante.astimezone(zona)
+
+
+def _fecha(e, zona) -> str:
+    if e.dia_completo:
+        return f"{e.inicio:%Y-%m-%d}"
+    return f"{_local(e.inicio, zona):%Y-%m-%d %H:%M}"
+
+
+def _linea_entrega(e, zona) -> str:
+    return f"{_fecha(e, zona)} | {e.asignatura or '(sin asignatura)'} | {e.titulo}"
+
+
+def _linea_ranking(i, f, zona) -> str:
+    return (
+        f"{i}. {_linea_entrega(f.entrega, zona)} | "
+        f"faltan {f.dias} días | peso {f.peso} | progreso {f.progreso} % | {f.motivo}"
+    )
 
 
 def _entregas(args, dirs, plataforma, stdout, stderr, descargar, ahora, zona) -> int:
@@ -117,11 +140,7 @@ def _entregas(args, dirs, plataforma, stdout, stderr, descargar, ahora, zona) ->
     if not lista:
         print(f"No hay entregas en los próximos {args.dias} días", file=stdout)
     for e in lista:
-        if e.dia_completo:
-            fecha = f"{e.inicio:%Y-%m-%d}"
-        else:
-            fecha = f"{_local(e.inicio, zona):%Y-%m-%d %H:%M}"
-        print(f"{fecha} | {e.asignatura or '(sin asignatura)'} | {e.titulo}", file=stdout)
+        print(_linea_entrega(e, zona), file=stdout)
     return 0
 
 
@@ -145,16 +164,7 @@ def _hoy(args, dirs, plataforma, stdout, stderr, ahora, zona) -> int:
     if not filas:
         print(f"No hay entregas pendientes en los próximos {args.dias} días", file=stdout)
     for i, f in enumerate(filas, 1):
-        e = f.entrega
-        if e.dia_completo:
-            fecha = f"{e.inicio:%Y-%m-%d}"
-        else:
-            fecha = f"{_local(e.inicio, zona):%Y-%m-%d %H:%M}"
-        print(
-            f"{i}. {fecha} | {e.asignatura or '(sin asignatura)'} | {e.titulo} | "
-            f"faltan {f.dias} días | peso {f.peso} | progreso {f.progreso} % | {f.motivo}",
-            file=stdout,
-        )
+        print(_linea_ranking(i, f, zona), file=stdout)
     return 0
 
 
@@ -318,6 +328,82 @@ def _correo(dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahor
     return 0
 
 
+SIN_DESCARGA = "sin entregas descargadas: ejecuta antes `zex entregas`."
+
+
+def _bloques_locales(dirs, plataforma, ahora, zona):
+    """Entregas y ranking desde zex.db, sin descargar. Cada uno es lista de líneas o motivo."""
+    con = abrir_almacen(Path(str(dirs.datos)) / "zex.db", plataforma, version=3)
+    try:
+        guardadas, ultima = leer_guardadas(con)
+        if ultima is None:
+            return SIN_DESCARGA, SIN_DESCARGA
+        lista = proximas(guardadas, ahora, 14, zona)
+        filas = ranking(guardadas, leer_valores(con), ahora, 14, zona)
+    finally:
+        con.close()
+    entregas = [_linea_entrega(e, zona) for e in lista]
+    filas = [_linea_ranking(i, f, zona) for i, f in enumerate(filas, 1)]
+    return (
+        entregas or ["No hay entregas en los próximos 14 días"],
+        filas or ["No hay entregas pendientes en los próximos 14 días"],
+    )
+
+
+def _bloque_correos(dirs, plataforma, entorno, stderr, conectar, enrutador, ahora):
+    motivos = io.StringIO()
+    resultado = _config_correo(dirs, plataforma, entorno, motivos)
+    if resultado is None:
+        primera = motivos.getvalue().splitlines()[0]
+        return f"sin resumen: {primera.removeprefix('ERROR: ')}"
+    config, cfg = resultado
+    try:
+        correos = obtener_no_leidos(conectar or conectar_ssl, config, entorno, ahora)
+    except ErrorBuzon:
+        return f"sin resumen: no se pudo leer el buzón de {cfg['imap_host']}."
+    if correos and enrutador is None:
+        enrutador = _enrutador_por_defecto(config, stderr)
+    try:
+        return formatear(resumir(correos, enrutador)).splitlines()
+    except (OllamaNoResponde, NubeNoDisponible, OSError) as e:
+        return f"sin resumen: {e}"
+
+
+def _briefing(
+    args, dirs, plataforma, entorno, home, stdout, stderr, arranque, conectar, enrutador,
+    ahora, zona,
+) -> int:
+    if args.activar and args.desactivar:
+        print("ERROR: --activar y --desactivar no se pueden usar a la vez.", file=stderr)
+        return 2
+    if args.activar or args.desactivar:
+        arranque = arranque or por_plataforma(plataforma, entorno, home)
+        if arranque is None:
+            print(f"AVISO: el arranque no está disponible en {plataforma}.", file=stdout)
+        elif args.activar:
+            arranque.activar("zex briefing")
+        else:
+            arranque.desactivar()
+        return 0
+
+    ahora = ahora or datetime.now(UTC)
+    local = _local(ahora, zona)
+    dia = f"{local:%Y-%m-%d}"
+    guardado = leer_briefing(dirs.datos, dia)
+    if guardado is not None:
+        print(guardado, end="", file=stdout)
+        return 0
+
+    entregas, filas = _bloques_locales(dirs, plataforma, ahora, zona)
+    correos = _bloque_correos(dirs, plataforma, entorno, stderr, conectar, enrutador, ahora)
+    briefing = generar_briefing(entregas, correos, filas, f"{local:%Y-%m-%d %H:%M}")
+    texto = formatear_briefing(briefing)
+    if briefing.completo:
+        guardar_briefing(dirs.datos, dia, texto, plataforma)
+    print(texto, end="", file=stdout)
+    return 0
+
+
 def main(
     argv,
     entorno,
@@ -331,6 +417,7 @@ def main(
     zona=None,
     enrutador=None,
     conectar=None,
+    arranque=None,
 ) -> int:
     parser = argparse.ArgumentParser(prog="zex")
     parser.add_argument("--version", action="store_true")
@@ -349,6 +436,9 @@ def main(
     p_entrega.add_argument("--peso")
     p_entrega.add_argument("--progreso")
     p_entrega.add_argument("--dias", type=_dias, default=14)
+    p_briefing = subcomandos.add_parser("briefing")
+    p_briefing.add_argument("--activar", action="store_true")
+    p_briefing.add_argument("--desactivar", action="store_true")
     p_llm = subcomandos.add_parser("llm")
     p_llm.add_argument("prompt")
     p_llm.add_argument("--contenido", choices=SENSIBILIDADES, required=True)
@@ -377,6 +467,12 @@ def main(
     if args.comando == "correo":
         return _correo(
             dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahora
+        )
+
+    if args.comando == "briefing":
+        return _briefing(
+            args, dirs, plataforma, entorno, home, stdout, stderr, arranque, conectar,
+            enrutador, ahora, zona,
         )
 
     if args.comando == "entregas":
