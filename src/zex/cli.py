@@ -5,6 +5,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from zex import __version__
+from zex.correo.imap import ErrorBuzon, conectar_ssl, obtener_no_leidos
+from zex.correo.resumen import formatear, resumir
 from zex.nucleo.almacen import abrir_almacen
 from zex.nucleo.config import (
     ConfigIlegible,
@@ -140,6 +142,54 @@ def _llm(args, dirs, plataforma, stdout, stderr, enrutador) -> int:
     return 0
 
 
+def _correo(dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahora) -> int:
+    ruta_config = Path(str(dirs.config)) / "config.toml"
+    if not ruta_config.exists():
+        crear_config_defecto(ruta_config, plataforma)
+    config = _leer_config(ruta_config, stderr)
+    if config is None:
+        return 2
+    cfg = config.get("correo")
+    cfg = cfg if isinstance(cfg, dict) else {}
+
+    vacias = [
+        f"correo.{k}" for k in ("imap_host", "imap_user")
+        if not isinstance(cfg.get(k), str) or not cfg[k].strip()
+    ]
+    for clave in vacias:
+        print(f"ERROR: falta {clave}. Rellénala en {ruta_config}.", file=stderr)
+    if vacias:
+        return 2
+    var = cfg.get("imap_password_env")
+    if not isinstance(var, str) or not var or not entorno.get(var):
+        print(
+            f"ERROR: falta la variable de entorno {var or 'correo.imap_password_env'} "
+            "con la contraseña del buzón.",
+            file=stderr,
+        )
+        return 2
+
+    try:
+        correos = obtener_no_leidos(conectar or conectar_ssl, config, entorno, ahora)
+    except ErrorBuzon:
+        print(f"ERROR: no se pudo leer el buzón de {cfg['imap_host']}.", file=stderr)
+        return 4
+
+    if correos and enrutador is None:
+        enrutador = Enrutador(
+            config,
+            BackendOllama(config.get("llm", {}).get("ollama_url", OLLAMA_URL)),
+            BackendClaude(detectar_claude() or "claude"),
+            stderr,
+        )
+    try:
+        print(formatear(resumir(correos, enrutador)), file=stdout)
+    except OllamaNoResponde as e:
+        print(f"ERROR: {e}", file=stderr)
+        return 1
+    return 0
+
+
 def main(
     argv,
     entorno,
@@ -152,11 +202,13 @@ def main(
     ahora=None,
     zona=None,
     enrutador=None,
+    conectar=None,
 ) -> int:
     parser = argparse.ArgumentParser(prog="zex")
     parser.add_argument("--version", action="store_true")
     subcomandos = parser.add_subparsers(dest="comando")
     subcomandos.add_parser("config")
+    subcomandos.add_parser("correo")
     p_entregas = subcomandos.add_parser("entregas")
     p_entregas.add_argument("--dias", type=_dias, default=14)
     p_llm = subcomandos.add_parser("llm")
@@ -180,6 +232,11 @@ def main(
 
     if args.comando == "llm":
         return _llm(args, dirs, plataforma, stdout, stderr, enrutador)
+
+    if args.comando == "correo":
+        return _correo(
+            dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahora
+        )
 
     if args.comando == "entregas":
         return _entregas(
