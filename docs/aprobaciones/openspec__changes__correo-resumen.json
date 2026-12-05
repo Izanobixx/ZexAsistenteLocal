@@ -1,0 +1,8 @@
+{
+  "ruta": "openspec/changes/correo-resumen",
+  "sha256": "990fc22c8f0787c375a7e866f5f8a7becdff95d005562620866b7fe5d218a2e3",
+  "tipo": "agente",
+  "por": "Izan Pinto Fortea",
+  "fecha": "2026-12-04T23:48:45.217Z",
+  "nota": "aprobador; informe docs/trabajo/aprobacion-correo-resumen-spec.md 23504df57c6d"
+}
