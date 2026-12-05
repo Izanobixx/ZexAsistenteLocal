@@ -9,6 +9,10 @@ MIGRACIONES = {
         "(uid TEXT, inicio TEXT, dia_completo INTEGER, asignatura TEXT, titulo TEXT)",
         "CREATE TABLE estado (clave TEXT PRIMARY KEY, valor TEXT)",
     ),
+    3: (
+        "CREATE TABLE pesos_entrega "
+        "(uid TEXT PRIMARY KEY, peso INTEGER, progreso INTEGER)",
+    ),
 }
 
 

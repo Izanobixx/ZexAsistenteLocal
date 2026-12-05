@@ -27,8 +27,10 @@ from zex.nucleo.llm import (
     detectar_claude,
 )
 from zex.nucleo.rutas import EntornoIncompleto, directorios
+from zex.planificador.hoy import ranking
+from zex.planificador.valores import guardar_valores, leer_valores
 from zex.uni.descarga import descargar_https, dominio
-from zex.uni.entregas import FEED_INVALIDO, obtener_entregas, proximas
+from zex.uni.entregas import FEED_INVALIDO, leer_guardadas, obtener_entregas, proximas
 
 
 def _dias(texto: str) -> int:
@@ -120,6 +122,79 @@ def _entregas(args, dirs, plataforma, stdout, stderr, descargar, ahora, zona) ->
         else:
             fecha = f"{_local(e.inicio, zona):%Y-%m-%d %H:%M}"
         print(f"{fecha} | {e.asignatura or '(sin asignatura)'} | {e.titulo}", file=stdout)
+    return 0
+
+
+def _ranking_guardado(args, dirs, plataforma, stderr, ahora, zona):
+    """Devuelve (con, filas) o None tras escribir el error (código 4)."""
+    con = abrir_almacen(Path(str(dirs.datos)) / "zex.db", plataforma, version=3)
+    entregas, ultima = leer_guardadas(con)
+    if ultima is None:
+        con.close()
+        print("ERROR: no hay entregas guardadas. Ejecuta antes `zex entregas`.", file=stderr)
+        return None
+    return con, ranking(entregas, leer_valores(con), ahora, args.dias, zona)
+
+
+def _hoy(args, dirs, plataforma, stdout, stderr, ahora, zona) -> int:
+    resultado = _ranking_guardado(args, dirs, plataforma, stderr, ahora, zona)
+    if resultado is None:
+        return 4
+    con, filas = resultado
+    con.close()
+    if not filas:
+        print(f"No hay entregas pendientes en los próximos {args.dias} días", file=stdout)
+    for i, f in enumerate(filas, 1):
+        e = f.entrega
+        if e.dia_completo:
+            fecha = f"{e.inicio:%Y-%m-%d}"
+        else:
+            fecha = f"{_local(e.inicio, zona):%Y-%m-%d %H:%M}"
+        print(
+            f"{i}. {fecha} | {e.asignatura or '(sin asignatura)'} | {e.titulo} | "
+            f"faltan {f.dias} días | peso {f.peso} | progreso {f.progreso} % | {f.motivo}",
+            file=stdout,
+        )
+    return 0
+
+
+def _entero(texto, minimo, maximo):
+    try:
+        n = int(texto)
+    except (TypeError, ValueError):
+        return None
+    return n if minimo <= n <= maximo else None
+
+
+def _entrega(args, dirs, plataforma, stderr, ahora, zona) -> int:
+    resultado = _ranking_guardado(args, dirs, plataforma, stderr, ahora, zona)
+    if resultado is None:
+        return 4
+    con, filas = resultado
+    try:
+        if args.peso is None and args.progreso is None:
+            print("ERROR: indica al menos --peso o --progreso.", file=stderr)
+            return 2
+        peso = progreso = None
+        if args.peso is not None and (peso := _entero(args.peso, 1, 5)) is None:
+            print("ERROR: --peso tiene que ser un entero de 1 a 5.", file=stderr)
+            return 2
+        if args.progreso is not None and (progreso := _entero(args.progreso, 0, 100)) is None:
+            print("ERROR: --progreso tiene que ser un entero de 0 a 100.", file=stderr)
+            return 2
+        n = _entero(args.n, 1, len(filas))
+        if n is None:
+            print(f"ERROR: no hay ninguna entrega en la posición {args.n}.", file=stderr)
+            return 2
+        fila = filas[n - 1]
+        guardar_valores(
+            con,
+            fila.entrega.uid,
+            fila.peso if peso is None else peso,
+            fila.progreso if progreso is None else progreso,
+        )
+    finally:
+        con.close()
     return 0
 
 
@@ -267,6 +342,13 @@ def main(
     p_borrador.add_argument("--indicacion")
     p_entregas = subcomandos.add_parser("entregas")
     p_entregas.add_argument("--dias", type=_dias, default=14)
+    p_hoy = subcomandos.add_parser("hoy")
+    p_hoy.add_argument("--dias", type=_dias, default=14)
+    p_entrega = subcomandos.add_parser("entrega")
+    p_entrega.add_argument("n")
+    p_entrega.add_argument("--peso")
+    p_entrega.add_argument("--progreso")
+    p_entrega.add_argument("--dias", type=_dias, default=14)
     p_llm = subcomandos.add_parser("llm")
     p_llm.add_argument("prompt")
     p_llm.add_argument("--contenido", choices=SENSIBILIDADES, required=True)
@@ -308,6 +390,12 @@ def main(
             ahora or datetime.now(UTC),
             zona,
         )
+
+    if args.comando in ("hoy", "entrega"):
+        ahora = ahora or datetime.now(UTC)
+        if args.comando == "hoy":
+            return _hoy(args, dirs, plataforma, stdout, stderr, ahora, zona)
+        return _entrega(args, dirs, plataforma, stderr, ahora, zona)
 
     ruta_config = Path(str(dirs.config)) / "config.toml"
     primera = not ruta_config.exists()
