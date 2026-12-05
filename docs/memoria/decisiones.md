@@ -67,3 +67,8 @@ Revisado el 2026-12-05: `llama3.2:3b` se inventaba peticiones al resumir correos
 Estado: ACEPTADA (2026-12-05)
 El texto de un borrador de respuesta lo redacta la nube (Claude, D-009) con sensibilidad `resumido`. Lo que recibe es la frase de resumen que produce el modelo local (`correo-resumen`), el remitente, el asunto y, si Izan la da, una indicación suya de qué contestar. El cuerpo completo del correo no sale nunca de la máquina. Si el resumen empieza por "Aviso:" (el correo intenta dar órdenes a un asistente), no se redacta: se avisa y no se guarda nada. Si la nube no está disponible, el borrador no se redacta y se dice por qué.
 Motivo: con `qwen2.5:3b` las evals de redacción daban 4/11: respondía en el idioma equivocado y obedecía instrucciones incrustadas. Redactar desde el resumen mantiene el correo en local (D-003) y corta la inyección de prompt en el paso del resumidor.
+
+## D-012 Peso y progreso de las entregas los pone Izan a mano
+Estado: ACEPTADA (2026-12-05)
+El ranking de `plan-hoy` ordena por urgencia, peso y progreso. La urgencia sale de la fecha de entrega del iCal (D-004). El peso vale 1 por defecto y el progreso 0; Izan los cambia con una orden de la CLI que solo escribe en el almacén local, sin tocar PoliformaT (D-001).
+Motivo: el iCal de PoliformaT no trae ni peso ni estado de entrega, y el scraping queda fuera del MVP. Estimarlo con el LLM sería caro y poco predecible.
