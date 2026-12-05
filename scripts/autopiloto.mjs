@@ -90,6 +90,7 @@ const PROMPT = (change, conPeticion) =>
     conPeticion ? '' : `1. Sigue .claude/commands/peticion.md (léelo con Read) con el change ${change}.`,
     `${conPeticion ? '1' : '2'}. Sigue .claude/commands/spec.md (léelo con Read) con el change ${change}. En modo autónomo continúa con .claude/commands/construir.md hasta abrir la PR.`,
     'Los bloques !`...` de esos ficheros no se ejecutan solos: ejecuta tú node scripts/estado.mjs cuando lo pidan.',
+    'Si la guardia rechaza un comando solo por su forma ($, ` o \\ dentro de comillas dobles, comandos encadenados), reescríbelo con comillas simples o divídelo y sigue. Si lo rechaza por permisos, para.',
     'Termina con una sola línea: "AUTOPILOTO: PR <url>" si abriste la PR, o "AUTOPILOTO: PARADO <motivo>" si no.',
   ]
     .filter(Boolean)
