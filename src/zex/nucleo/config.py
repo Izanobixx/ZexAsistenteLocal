@@ -14,6 +14,7 @@ imap_host = ""
 imap_port = 993
 imap_user = ""
 imap_password_env = "ZEX_IMAP_PASSWORD"
+carpeta_borradores = "Drafts"
 
 [llm]
 modelo_local = "qwen2.5:3b"

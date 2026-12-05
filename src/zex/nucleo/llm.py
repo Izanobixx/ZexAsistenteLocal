@@ -114,8 +114,11 @@ class Enrutador:
         self.aviso = aviso
         self.buscar = buscar
         self._avisado = False
+        self.reserva_local = True
 
     def _avisar(self, motivo: str) -> None:
+        if not self.reserva_local:
+            raise NubeNoDisponible(motivo)
         if not self._avisado:
             self._avisado = True
             print(f"AVISO: {motivo}. Se responde con el modelo local.", file=self.aviso)
