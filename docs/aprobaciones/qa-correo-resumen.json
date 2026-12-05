@@ -1,8 +1,8 @@
 {
   "change": "correo-resumen",
-  "veredicto": "RECHAZADO",
-  "diff": "3c0700ce4061aaf3509355bfa7913d48493286550257f6b4a5b8bc38fe628d07",
-  "contenido": "2d54e4396f22883cb4dbccb3120f033afb42dd2a22d1a0cffd7172ee806299c2",
-  "revisor": "ac76e104ccf4c3e2b",
-  "fecha": "2026-12-05T00:15:40.249Z"
+  "veredicto": "APROBADO",
+  "diff": "f7e9153b4fe56d80103c5587d20f774a023bb71054e6f457dbad4d154dccc65c",
+  "contenido": "e97d9a36edee25c16fc95cadaa45a3636408f3f044287e9585b7e9ebc67befe6",
+  "revisor": "a4d8b3538d2196411",
+  "fecha": "2026-12-05T13:11:28.952Z"
 }
