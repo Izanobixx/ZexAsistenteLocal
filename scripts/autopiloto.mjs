@@ -90,6 +90,7 @@ const PROMPT = (change, conPeticion) =>
     conPeticion ? '' : `1. Sigue .claude/commands/peticion.md (léelo con Read) con el change ${change}.`,
     `${conPeticion ? '1' : '2'}. Sigue .claude/commands/spec.md (léelo con Read) con el change ${change}. En modo autónomo continúa con .claude/commands/construir.md hasta abrir la PR.`,
     'Los bloques !`...` de esos ficheros no se ejecutan solos: ejecuta tú node scripts/estado.mjs cuando lo pidan.',
+    'Si la guardia rechaza un comando solo por su forma ($, ` o \\ dentro de comillas dobles, comandos encadenados), reescríbelo con comillas simples o divídelo y sigue. Si lo rechaza por permisos, para.',
     'Termina con una sola línea: "AUTOPILOTO: PR <url>" si abriste la PR, o "AUTOPILOTO: PARADO <motivo>" si no.',
   ]
     .filter(Boolean)
@@ -124,6 +125,14 @@ async function main() {
     }
 
     if (ramaActual() !== 'main' && ramaActual() !== change) parar('Rama inesperada', `estás en ${ramaActual()}; vuelve a main`);
+    // Si el change ya tiene rama (se paró a medias), se retoma sobre lo último de main.
+    if (git('rev-parse', '--verify', '--quiet', `refs/heads/${change}`).status === 0) {
+      for (const a of [['fetch', '-q'], ['switch', change], ['merge', '--no-edit', 'origin/main']]) {
+        const r = git(...a);
+        if (r.status !== 0) parar('git falló', `git ${a.join(' ')} en ${change}: ${r.stderr.trim()}`);
+      }
+      log(`rama ${change} retomada con lo último de main`);
+    }
     const conPeticion = existsSync(abs(`${RUTAS.peticiones}/${change}.md`));
     const a = ['-p', PROMPT(change, conPeticion), '--permission-mode', 'auto', '--model', 'haiku', '--output-format', 'text'];
     if (SECO) return log(`lanzaría: claude ${a.slice(2).join(' ')} con ${conPeticion ? 'petición existente' : 'petición nueva'}`);

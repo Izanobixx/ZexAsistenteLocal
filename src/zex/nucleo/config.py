@@ -16,7 +16,7 @@ imap_user = ""
 imap_password_env = "ZEX_IMAP_PASSWORD"
 
 [llm]
-modelo_local = "llama3.2:3b"
+modelo_local = "qwen2.5:3b"
 modelo_nube = "haiku"
 ollama_url = "http://localhost:11434"
 """
