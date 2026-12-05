@@ -1,0 +1,8 @@
+{
+  "ruta": "openspec/changes/correo-borradores",
+  "sha256": "04f0ea022f024deb204527e162cc73317dddf77738bf4c032ee4a11d9d15b840",
+  "tipo": "agente",
+  "por": "Izan Pinto Fortea",
+  "fecha": "2026-12-05T13:18:00.837Z",
+  "nota": "aprobador; informe docs/trabajo/aprobacion-correo-borradores-spec.md 74e8486ca338"
+}
