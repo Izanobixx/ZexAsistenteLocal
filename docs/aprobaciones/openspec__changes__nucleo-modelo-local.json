@@ -1,0 +1,8 @@
+{
+  "ruta": "openspec/changes/nucleo-modelo-local",
+  "sha256": "5b1b51a0fd41a27323f9cf52caf54ee273eab9673d4ac0b63855bb16420ac67d",
+  "tipo": "agente",
+  "por": "Izan Pinto Fortea",
+  "fecha": "2026-12-05T12:41:06.421Z",
+  "nota": "aprobador; informe docs/trabajo/aprobacion-nucleo-modelo-local-spec.md bac939ec6a30"
+}
