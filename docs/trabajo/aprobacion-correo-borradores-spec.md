@@ -1,22 +1,22 @@
 APROBACION: APROBADA
 
 ## COMPROBADO
-- 0 Petición: ok. Cubre E3 (punto 3 del MVP), respeta los non-goals, aplica D-001, D-003 y D-006, y sus CA son comprobables.
-- 1 Cobertura: ok. CA1 a CA7 tienen su Scenario. El CA8 (UID en el listado) viene de "Modifica" y el proposal lo explica. Los CA3 y CA5 de correo-resumen se copian tal cual (D-007).
-- 2 Promesas en THEN: ok. Subject sin Re: duplicado, In-Reply-To, References, Reply-To, \Draft, código de salida, sin traceback, sin secretos y sin guardar en zex.db aparecen en los THEN.
-- 3 Coherencia: ok. El orden de validación (2, 4, 3, LLM, 4) cuadra con los códigos de CA2, CA6 y CA7. El requisito de solo lectura se acota al listado y el borrador tiene su propio requisito.
-- 4 Orden del flujo: ok. Los dobles (IMAP, LLM, nube, SMTP) son una task de arnés (5.1) descrita en el design. Queda al final de tasks.md, pero es el doble de tests/ y el flujo lo trata como arnés.
-- 5 Plataformas: ok. Solo imaplib y email.
-- 6 Permisos y privacidad: ok. Nivel borrador, APPEND solo a Drafts, contraseña por entorno, nada en zex.db, local siempre (CA4, CA6, CA7).
-- 7 THEN deterministas: ok. La calidad del texto va a evals (umbral 0.8, no_debe de sin-slop).
-- 8 Alcance: ok. Tasks pequeñas y ordenadas.
-- 8b Tests afectados: ok. El design lista correo-resumen CA3 y CA5. Grep en tests/aceptacion: test_correo_resumen.py es el afectado.
-- 9 `openspec validate correo-borradores --strict`: válido. `node scripts/slop.mjs`: ninguno.
+- 0 Petición: ok. Cubre E3 (punto 3 del MVP), respeta D-001 y D-011, criterios CA1-CA9 comprobables, fuera de alcance explícito.
+- 1 Cobertura: ok. CA1-CA9 tienen cada uno su Scenario en specs/correo/spec.md. CA10 es nuevo y cubre la sección "Modifica" de la petición (UID en el listado), justificado en proposal.md. En el MODIFIED, los escenarios [CA3] y [CA5] se copian con título y texto idénticos a openspec/specs/correo/spec.md (D-007).
+- 2 Promesas en THEN: ok. Subject sin "Re:" doble, In-Reply-To, References, To, flag, stdout y código 0 (CA1); sin traceback y código 3 (CA2); comandos IMAP y SMTP (CA3); sensibilidad y ausencia del cuerpo (CA4); 5 (CA5); sin contraseña ni URL ni copia (CA6); 6 y sin redactar en local (CA8); UID (CA10).
+- 3 Coherencia: ok. El orden de validación del design (config, variable, conexión, UID, resumen, Aviso, nube, APPEND) concuerda con los requisitos y con las salidas 2-6.
+- 4 Flujo de tests: ok. Las fixtures y dobles (IMAP falso con APPEND, SMTP, enrutador falso) se describen como arnés en design.md; las tasks no incluyen datos de test.
+- 5 Plataformas: ok. Solo imaplib y email (D-006).
+- 6 Permisos y privacidad: ok. Nivel borrador, APPEND solo a Drafts con \Draft, sin SMTP (CA3), sin datos en zex.db (CA6), cuerpo solo en local (CA4), contraseña por variable de entorno.
+- 7 THEN deterministas: ok. La calidad de la redacción va a evals (umbral 0.8).
+- 8 Alcance y tasks: ok. Tasks pequeñas y ordenadas; la 3.2 amplía el runner de evals.
+- 8b Tests afectados: ok. design.md lista los de correo-resumen [CA3] y [CA5].
+- 9 `openspec validate correo-borradores --strict`: ok ("Change 'correo-borradores' is valid").
 
 ## HALLAZGOS
-1. [MEDIA] design.md:10. La justificación de D-001 (el APPEND de un borrador no necesita confirmación extra) es una interpretación. Encaja con "las respuestas a correos se crean como borrador", pero conviene que Izan la vea. No bloquea.
-2. [BAJA] tasks.md:19. La task 5.1 amplía el doble IMAP sin nombrar el fichero (por ejemplo tests/ o src/zex/conectores/falsos). Aclararlo en el siguiente change.
-3. [BAJA] tasks.md. Falta una task explícita para las evals del borrador y para el fixture de inyección. Es trabajo del flujo de evals, no del programador.
+1. [MEDIA] specs/correo/spec.md, CA1: no hay escenario para el destinatario por `From` cuando no hay `Reply-To`, aunque el requisito lo promete. Convendría un test adicional en un change posterior.
+2. [BAJA] proposal.md: la numeración CA10 no existe en la petición; ya está explicado en la propia proposal.
+3. [BAJA] design.md Interfaz: el código 4 mezcla conexión, autenticación y APPEND. Es coherente con la petición.
 
 ## SIN VERIFICAR
-- No ejecuté los tests de correo-resumen contra el listado con UID, porque aún no hay implementación.
+- `node scripts/slop.mjs` sobre la carpeta del change: la guardia lo bloqueó para el aprobador. Lectura manual: no vi caracteres prohibidos ni muletillas.
