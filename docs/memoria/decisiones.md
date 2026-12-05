@@ -59,5 +59,11 @@ Motivo: Izan ya paga la suscripción y no quiere pagar la API aparte.
 
 ## D-010 Modelo local ligero, en inglés
 Estado: ACEPTADA (2026-12-04)
-La implementación local de la interfaz de LLM usa Ollama con `llama3.2:3b` por defecto (unos 2 GB de VRAM), configurable. Tiene que poder quedarse en segundo plano sin estorbar al resto del ordenador. Se acepta que trabaje y responda en inglés.
+La implementación local de la interfaz de LLM usa Ollama con `qwen2.5:3b` por defecto (unos 2 GB de VRAM), configurable, con temperatura 0 y semilla fija (`nucleo-modelo-local`). Tiene que poder quedarse en segundo plano sin estorbar al resto del ordenador. Se acepta que trabaje y responda en inglés.
 Motivo: el equipo de Izan tiene una RTX 2060 de 6 GB y Zex corre mientras él hace otras cosas; la calidad en español no compensa el consumo de un modelo mayor.
+Revisado el 2026-12-05: `llama3.2:3b` se inventaba peticiones al resumir correos en español; `qwen2.5:3b` pesa lo mismo y rinde mejor.
+
+## D-011 Los borradores de respuesta los redacta la nube a partir del resumen local
+Estado: ACEPTADA (2026-12-05)
+El texto de un borrador de respuesta lo redacta la nube (Claude, D-009) con sensibilidad `resumido`. Lo que recibe es la frase de resumen que produce el modelo local (`correo-resumen`), el remitente, el asunto y, si Izan la da, una indicación suya de qué contestar. El cuerpo completo del correo no sale nunca de la máquina. Si el resumen empieza por "Aviso:" (el correo intenta dar órdenes a un asistente), no se redacta: se avisa y no se guarda nada. Si la nube no está disponible, el borrador no se redacta y se dice por qué.
+Motivo: con `qwen2.5:3b` las evals de redacción daban 4/11: respondía en el idioma equivocado y obedecía instrucciones incrustadas. Redactar desde el resumen mantiene el correo en local (D-003) y corta la inyección de prompt en el paso del resumidor.

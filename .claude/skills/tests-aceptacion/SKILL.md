@@ -26,7 +26,8 @@ Los conectores y el LLM se sustituyen por dobles. Patrón (pytest):
         assert buzon.marcados_como_leidos == []
 
 - La hora siempre inyectada (parámetro `ahora`), nunca datetime.now() en la lógica.
-- Fixtures de datos en tests/fixtures/ (correos, HTML de PoliformaT, .ics), anonimizados.
+- Fixtures de datos en tests/fixtures/ (correos, HTML de PoliformaT, .ics), anonimizados. Las escribe el autor-tests: cualquier fixture que nombre un test o una eval tiene que existir antes de sellar.
+- Para leer correos generados, `email.message_from_bytes(datos, policy=email.policy.default)`: con la política por defecto (compat32) las cabeceras con tildes no se pueden comparar con texto normal.
 - Si el doble que necesitas no existe y design.md no lo describe: "# SUPUESTO-ARNÉS: <qué y con qué firma>" al principio del fichero y OK_CON_SUPUESTOS.
 
 ## Comandos
