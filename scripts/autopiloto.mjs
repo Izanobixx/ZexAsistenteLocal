@@ -124,6 +124,14 @@ async function main() {
     }
 
     if (ramaActual() !== 'main' && ramaActual() !== change) parar('Rama inesperada', `estás en ${ramaActual()}; vuelve a main`);
+    // Si el change ya tiene rama (se paró a medias), se retoma sobre lo último de main.
+    if (git('rev-parse', '--verify', '--quiet', `refs/heads/${change}`).status === 0) {
+      for (const a of [['fetch', '-q'], ['switch', change], ['merge', '--no-edit', 'origin/main']]) {
+        const r = git(...a);
+        if (r.status !== 0) parar('git falló', `git ${a.join(' ')} en ${change}: ${r.stderr.trim()}`);
+      }
+      log(`rama ${change} retomada con lo último de main`);
+    }
     const conPeticion = existsSync(abs(`${RUTAS.peticiones}/${change}.md`));
     const a = ['-p', PROMPT(change, conPeticion), '--permission-mode', 'auto', '--model', 'haiku', '--output-format', 'text'];
     if (SECO) return log(`lanzaría: claude ${a.slice(2).join(' ')} con ${conPeticion ? 'petición existente' : 'petición nueva'}`);
