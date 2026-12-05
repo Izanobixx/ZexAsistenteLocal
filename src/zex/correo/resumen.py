@@ -75,6 +75,6 @@ def formatear(resumenes) -> str:
         grupos.setdefault(r.correo.remitente, []).append(r)
     bloques = []
     for remitente, lista in grupos.items():
-        lineas = [remitente] + [f"  {r.correo.asunto}: {r.texto}" for r in lista]
+        lineas = [remitente] + [f"  [{r.correo.uid}] {r.correo.asunto}: {r.texto}" for r in lista]
         bloques.append("\n".join(lineas))
     return "\n\n".join(bloques)

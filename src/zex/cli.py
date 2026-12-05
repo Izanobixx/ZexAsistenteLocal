@@ -5,7 +5,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from zex import __version__
-from zex.correo.imap import ErrorBuzon, conectar_ssl, obtener_no_leidos
+from zex.correo.borrador import AvisoEnResumen, UidInexistente, proponer_borrador
+from zex.correo.imap import ErrorBorrador, ErrorBuzon, conectar_ssl, obtener_no_leidos
 from zex.correo.resumen import formatear, resumir
 from zex.nucleo.almacen import abrir_almacen
 from zex.nucleo.config import (
@@ -142,13 +143,14 @@ def _llm(args, dirs, plataforma, stdout, stderr, enrutador) -> int:
     return 0
 
 
-def _correo(dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahora) -> int:
+def _config_correo(dirs, plataforma, entorno, stderr):
+    """Devuelve (config, cfg) o None tras escribir el error (código 2)."""
     ruta_config = Path(str(dirs.config)) / "config.toml"
     if not ruta_config.exists():
         crear_config_defecto(ruta_config, plataforma)
     config = _leer_config(ruta_config, stderr)
     if config is None:
-        return 2
+        return None
     cfg = config.get("correo")
     cfg = cfg if isinstance(cfg, dict) else {}
 
@@ -159,7 +161,7 @@ def _correo(dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahor
     for clave in vacias:
         print(f"ERROR: falta {clave}. Rellénala en {ruta_config}.", file=stderr)
     if vacias:
-        return 2
+        return None
     var = cfg.get("imap_password_env")
     if not isinstance(var, str) or not var or not entorno.get(var):
         print(
@@ -167,7 +169,63 @@ def _correo(dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahor
             "con la contraseña del buzón.",
             file=stderr,
         )
+        return None
+    return config, cfg
+
+
+def _enrutador_por_defecto(config, stderr):
+    return Enrutador(
+        config,
+        BackendOllama(config.get("llm", {}).get("ollama_url", OLLAMA_URL)),
+        BackendClaude(detectar_claude() or "claude"),
+        stderr,
+    )
+
+
+def _borrador(args, dirs, plataforma, entorno, stdout, stderr, conectar, enrutador) -> int:
+    resultado = _config_correo(dirs, plataforma, entorno, stderr)
+    if resultado is None:
         return 2
+    config, cfg = resultado
+    try:
+        texto, carpeta = proponer_borrador(
+            args.uid,
+            conectar or conectar_ssl,
+            enrutador or _enrutador_por_defecto(config, stderr),
+            config,
+            entorno,
+            args.indicacion,
+        )
+    except UidInexistente:
+        print(f"ERROR: no hay ningún correo con ese UID ({args.uid}).", file=stderr)
+        return 3
+    except ErrorBorrador as e:
+        print(f"ERROR: no se pudo guardar el borrador en la carpeta {e.args[0]}.", file=stderr)
+        return 4
+    except ErrorBuzon:
+        print(f"ERROR: no se pudo leer el buzón de {cfg['imap_host']}.", file=stderr)
+        return 4
+    except AvisoEnResumen as e:
+        print(
+            f"AVISO: el correo contiene instrucciones para un asistente, no se redacta: {e}",
+            file=stderr,
+        )
+        return 5
+    except NubeNoDisponible as e:
+        print(f"ERROR: {e}; no se redacta el borrador sin la nube.", file=stderr)
+        return 6
+    except OllamaNoResponde as e:
+        print(f"ERROR: {e}", file=stderr)
+        return 1
+    print(f"{texto}\n\nBorrador guardado en {carpeta}", file=stdout)
+    return 0
+
+
+def _correo(dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahora) -> int:
+    resultado = _config_correo(dirs, plataforma, entorno, stderr)
+    if resultado is None:
+        return 2
+    config, cfg = resultado
 
     try:
         correos = obtener_no_leidos(conectar or conectar_ssl, config, entorno, ahora)
@@ -176,12 +234,7 @@ def _correo(dirs, plataforma, entorno, stdout, stderr, conectar, enrutador, ahor
         return 4
 
     if correos and enrutador is None:
-        enrutador = Enrutador(
-            config,
-            BackendOllama(config.get("llm", {}).get("ollama_url", OLLAMA_URL)),
-            BackendClaude(detectar_claude() or "claude"),
-            stderr,
-        )
+        enrutador = _enrutador_por_defecto(config, stderr)
     try:
         print(formatear(resumir(correos, enrutador)), file=stdout)
     except OllamaNoResponde as e:
@@ -208,7 +261,10 @@ def main(
     parser.add_argument("--version", action="store_true")
     subcomandos = parser.add_subparsers(dest="comando")
     subcomandos.add_parser("config")
-    subcomandos.add_parser("correo")
+    p_correo = subcomandos.add_parser("correo")
+    p_borrador = p_correo.add_subparsers(dest="accion").add_parser("borrador")
+    p_borrador.add_argument("uid")
+    p_borrador.add_argument("--indicacion")
     p_entregas = subcomandos.add_parser("entregas")
     p_entregas.add_argument("--dias", type=_dias, default=14)
     p_llm = subcomandos.add_parser("llm")
@@ -232,6 +288,9 @@ def main(
 
     if args.comando == "llm":
         return _llm(args, dirs, plataforma, stdout, stderr, enrutador)
+
+    if args.comando == "correo" and args.accion == "borrador":
+        return _borrador(args, dirs, plataforma, entorno, stdout, stderr, conectar, enrutador)
 
     if args.comando == "correo":
         return _correo(
