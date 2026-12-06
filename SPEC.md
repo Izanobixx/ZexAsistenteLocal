@@ -41,7 +41,7 @@ El MVP es CLI a propósito: el overlay (E5) será otra interfaz sobre el mismo n
 
 ## Non-goals (por ahora)
 - Enviar correos, entregar tareas o modificar nada en nombre del usuario sin confirmación.
-- Hotkey global registrada por Zex: la la asigna cada persona en su escritorio a `zex overlay --alternar`.
+- Hotkey global registrada por Zex: cada persona asigna `zex overlay --alternar` a la tecla que quiera en su escritorio.
 - Registrar lo que haces en el ordenador (E6): v2, con decisión propia de privacidad.
 - Multiusuario, despliegue público o app móvil.
 - Integraciones exclusivas de un escritorio concreto (Hyprland, GNOME, KDE) sin alternativa para el resto.
