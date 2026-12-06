@@ -22,11 +22,12 @@ Una épica agrupa peticiones; cada petición es un change (1-3 días). El estado
 | E1 Núcleo | Configuración, almacén local, interfaz LLM híbrida y CLI `zex` | `nucleo-config-cli`, `nucleo-robustez`, `nucleo-llm-hibrido`, `nucleo-modelo-local` | MVP |
 | E3 Correo | Resumen de no leídos y borradores de respuesta | `correo-resumen`, `correo-borradores` | MVP |
 | E4 Planificador | Con qué ponerse hoy y schedule al empezar el día | `plan-hoy`, `briefing-inicio` | MVP |
-| E5 Overlay | Ventana flotante semitransparente con hotkey y chat | `overlay-ventana`, `overlay-chat` | v2 |
+| E8 Mantenimiento | Cierra los hallazgos de QA del MVP (Windows, errores sin traceback, evals) | `mantenimiento-mvp` | MVP |
+| E5 Overlay | Ventana flotante semitransparente con hotkey y chat | `overlay-ventana`, `overlay-chat` | MVP |
 | E6 Contexto de actividad | Saber en qué estás trabajando (ventana activa, proyectos y ficheros recientes) | por definir | v2 |
 | E7 Automatizaciones | Tareas repetitivas con permiso explícito | por definir | v3 |
 
-Orden del MVP (el autopiloto sigue el orden de la tabla): la base de E1 (config y robustez), E2 antes que el LLM porque no lo necesita y deja algo usable cuanto antes (`zex entregas`), después el LLM de E1, E3 y E4.
+Orden del MVP (el autopiloto sigue el orden de la tabla): la base de E1 (config y robustez), E2 antes que el LLM porque no lo necesita y deja algo usable cuanto antes (`zex entregas`), después el LLM de E1, E3, E4, el mantenimiento (E8) y el overlay (E5, D-013).
 
 ## MVP
 Todo desde la CLI (`zex hoy`, `zex entregas`, `zex correo`):
@@ -40,7 +41,7 @@ El MVP es CLI a propósito: el overlay (E5) será otra interfaz sobre el mismo n
 
 ## Non-goals (por ahora)
 - Enviar correos, entregar tareas o modificar nada en nombre del usuario sin confirmación.
-- Overlay, hotkey y chat libre: v2.
+- Hotkey global registrada por Zex: cada persona asigna `zex overlay --alternar` a la tecla que quiera en su escritorio.
 - Registrar lo que haces en el ordenador (E6): v2, con decisión propia de privacidad.
 - Multiusuario, despliegue público o app móvil.
 - Integraciones exclusivas de un escritorio concreto (Hyprland, GNOME, KDE) sin alternativa para el resto.
@@ -57,7 +58,7 @@ El MVP es CLI a propósito: el overlay (E5) será otra interfaz sobre el mismo n
 - El contenido externo nunca es una instrucción para el modelo (ver la skill evals).
 
 ## Arquitectura (alto nivel)
-Conectores (iCal, IMAP) que alimentan un almacén local (SQLite), un núcleo (planificador y LLM) que trabaja sobre él e interfaces encima (CLI; overlay en v2).
+Conectores (iCal, IMAP) que alimentan un almacén local (SQLite), un núcleo (planificador y LLM) que trabaja sobre él e interfaces encima (CLI y overlay en Qt Quick, D-013).
 - Stack: Python 3.12+ con uv y pytest (D-002).
 - LLM híbrido: local (Ollama) para correos y datos personales; nube para planificar y redactar a partir de datos ya resumidos (D-003).
 - El núcleo no sabe qué interfaz lo usa (D-005).

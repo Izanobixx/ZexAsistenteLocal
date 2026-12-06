@@ -72,3 +72,9 @@ Motivo: con `qwen2.5:3b` las evals de redacción daban 4/11: respondía en el id
 Estado: ACEPTADA (2026-12-05)
 El ranking de `plan-hoy` ordena por urgencia, peso y progreso. La urgencia sale de la fecha de entrega del iCal (D-004). El peso vale 1 por defecto y el progreso 0; Izan los cambia con una orden de la CLI que solo escribe en el almacén local, sin tocar PoliformaT (D-001).
 Motivo: el iCal de PoliformaT no trae ni peso ni estado de entrega, y el scraping queda fuera del MVP. Estimarlo con el LLM sería caro y poco predecible.
+
+## D-013 El overlay se hace con PySide6 y Qt Quick
+Estado: ACEPTADA (2026-12-06)
+El overlay (E5) se escribe con PySide6 y una interfaz en Qt Quick (QML), dentro del mismo paquete Python que el núcleo. Qt Quick da ventanas sin bordes, transparentes y siempre encima, clics que atraviesan la ventana, animaciones con muelles y shaders a 60 fps, en Wayland, X11 y Windows. El desenfoque real del fondo lo pone el sistema: en Windows, Acrylic o Mica a través de DWM; en Hyprland, una regla del compositor que Zex imprime pero no escribe (D-001). Donde no hay desenfoque se simula con un tinte translúcido.
+Alternativas descartadas: Tauri o Electron (otro lenguaje y otro runtime junto al núcleo Python, y Electron pesa mucho para algo que vive en segundo plano), GTK4 (en Windows va peor y no tiene clics que atraviesen de forma portable) y Tkinter (sin transparencia por píxel ni animaciones fluidas).
+Motivo: mantener un solo lenguaje y llamar al núcleo directamente (D-005), funcionar en Linux y en Windows (D-006), y llegar al nivel de animación y de cristal que pide el diseño.
